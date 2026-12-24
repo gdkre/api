@@ -12,6 +12,7 @@ Thanks for contributing to `gdk-api` and `gdk-plugin-api`.
 - Keep `gdk_backend.h` and ABI v2 additive and backwards-compatible.
 - Use `example.*` and `example.com` for placeholder plugin IDs, organizations, and emails in tests and examples.
 - Keep commits and pull requests focused on a single change with clear, concise descriptions.
+- Format commit subjects as `<module>: <verb> <summary>` in lowercase imperative form (for example, `ci: fix license-check manifest path` or `ffi: add symbol lookup binding`), using a module prefix such as `api`, `plugin-api`, `ffi`, `contracts`, `examples`, `ci`, `docs`, or `deps`.
 - Do not commit temporary files, build artifacts, or credentials (use `tmp/` locally if needed, only `tmp/.gitkeep` stays tracked).
 
 ## Building & Testing
