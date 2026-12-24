@@ -1,0 +1,1603 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "context": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Context"
+            }
+          ],
+          "default": {
+            "binaryId": null,
+            "binaryName": null,
+            "projectId": null
+          }
+        },
+        "instanceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pluginId": {
+          "type": "string"
+        },
+        "uiEvent": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UiEvent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "widgetId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "pluginId",
+        "widgetId"
+      ],
+      "type": "object"
+    },
+    "AnalysisContextSnapshot": {
+      "additionalProperties": false,
+      "description": "Typed read-only analysis context supplied to an output provider request.",
+      "properties": {
+        "annotations": {
+          "items": {
+            "items": [
+              {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryKind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cfgBlocks": {
+          "items": {
+            "$ref": "#/definitions/SnapshotCfgBlock"
+          },
+          "type": "array"
+        },
+        "cursorAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "functionAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "functionName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ilLines": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "imageBase": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "instructions": {
+          "items": {
+            "$ref": "#/definitions/SnapshotInstruction"
+          },
+          "type": "array"
+        },
+        "isManaged": {
+          "default": false,
+          "type": "boolean"
+        },
+        "symbols": {
+          "items": {
+            "$ref": "#/definitions/SnapshotSymbol"
+          },
+          "type": "array"
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "AnalysisOutputRequest": {
+      "additionalProperties": false,
+      "description": "Asynchronous request sent by the host to render a function or visible range for one pane.",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "outputId": {
+          "type": "string"
+        },
+        "presentationId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "snapshot": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AnalysisContextSnapshot"
+            }
+          ],
+          "default": {
+            "imageBase": 0,
+            "isManaged": false
+          }
+        },
+        "visibleRange": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OutputLineRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "instanceId",
+        "outputId",
+        "presentationId",
+        "requestId",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "ArchCallRequest": {
+      "description": "Architecture engine invocation payload carried inside [`crate::manifest::Invocation`].",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Disassembly request sent from the GDK host to an architecture plugin.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "architecture": {
+              "type": "string"
+            },
+            "bytes": {
+              "items": {
+                "format": "uint8",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "endianness": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ArchEndian"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "enum": [
+                "disassemble"
+              ],
+              "type": "string"
+            },
+            "maxInstructions": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "address",
+            "architecture",
+            "bytes",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Assembly request sent from the GDK host to an architecture plugin.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "architecture": {
+              "type": "string"
+            },
+            "endianness": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ArchEndian"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "enum": [
+                "assemble"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "architecture",
+            "kind",
+            "source"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "IL lifting request sent from the GDK host to an architecture plugin.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "architecture": {
+              "type": "string"
+            },
+            "bytes": {
+              "items": {
+                "format": "uint8",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "endianness": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ArchEndian"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "enum": [
+                "lift"
+              ],
+              "type": "string"
+            },
+            "maxInstructions": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "address",
+            "architecture",
+            "bytes",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ArchEndian": {
+      "description": "Byte order for an architecture or memory space.",
+      "enum": [
+        "little",
+        "big"
+      ],
+      "type": "string"
+    },
+    "Context": {
+      "additionalProperties": false,
+      "properties": {
+        "binaryId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryPath": {
+          "description": "Active file for native dissector plugins with binary_read.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataDirectory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dissectorView": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "embeddedManaged": {
+          "type": "boolean"
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InstanceIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "imageBase": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scopedState": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ScopedViewState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selection": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SelectionSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settings": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "sharedSessionState": true,
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ThemeSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Event": {
+      "enum": [
+        "load",
+        "render",
+        "action",
+        "mcpCall",
+        "archCall",
+        "unload",
+        "create",
+        "activate",
+        "move",
+        "hide",
+        "restore",
+        "refresh",
+        "suspend",
+        "cancel",
+        "dispose",
+        "settingsChanged",
+        "selectionChanged",
+        "analysisOutput",
+        "dataRange"
+      ],
+      "type": "string"
+    },
+    "InstanceIdentity": {
+      "additionalProperties": false,
+      "description": "Distinct identities separating plugin, contribution, instance, window, project, binary, shared session, and in-flight request lifecycles.",
+      "properties": {
+        "binaryId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contributionId": {
+          "type": "string"
+        },
+        "instanceId": {
+          "type": "string"
+        },
+        "pluginId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "default": 0,
+          "description": "Monotonic context revision incremented on binary/project/selection switches.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "sessionId": {
+          "description": "Shared session token allowing multiple independent instances of one plugin to coordinate intentionally without coupling their view state.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "windowId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "McpCallRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "default": null
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "OutputLineRange": {
+      "additionalProperties": false,
+      "description": "Optional visible line range requested by the host for incremental/virtual rendering.",
+      "properties": {
+        "lineCount": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "startLine": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lineCount",
+        "startLine"
+      ],
+      "type": "object"
+    },
+    "RangeRequest": {
+      "additionalProperties": false,
+      "description": "Visible window request for virtual tables and large listings.",
+      "properties": {
+        "limit": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "offset": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "query": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sortAscending": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sortColumn": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "targetId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "limit",
+        "offset",
+        "targetId"
+      ],
+      "type": "object"
+    },
+    "ScopedViewState": {
+      "additionalProperties": false,
+      "description": "Explicitly versioned, scoped, serializable plugin view state.",
+      "properties": {
+        "data": {
+          "default": null
+        },
+        "revision": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "default": 1,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StateScope"
+            }
+          ],
+          "default": "instance"
+        }
+      },
+      "type": "object"
+    },
+    "SelectionSnapshot": {
+      "additionalProperties": false,
+      "description": "Read-only snapshot of the active dissector/workspace selection.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binaryKind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "endAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "functionAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paneId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sectionName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbolName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SnapshotCfgBlock": {
+      "additionalProperties": false,
+      "description": "Compact CFG basic block summary passed to output providers when permitted.",
+      "properties": {
+        "endAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "id": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "startAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "successors": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "endAddress",
+        "id",
+        "startAddress"
+      ],
+      "type": "object"
+    },
+    "SnapshotInstruction": {
+      "additionalProperties": false,
+      "description": "Compact instruction summary passed to output providers when permitted.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bytesHex": {
+          "type": "string"
+        },
+        "mnemonic": {
+          "type": "string"
+        },
+        "operands": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "bytesHex",
+        "mnemonic",
+        "operands"
+      ],
+      "type": "object"
+    },
+    "SnapshotSymbol": {
+      "additionalProperties": false,
+      "description": "Compact symbol summary passed to output providers when permitted.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "dataType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "StateScope": {
+      "description": "Persistence and sharing scope for serializable plugin view state.",
+      "enum": [
+        "instance",
+        "binary",
+        "project",
+        "sharedSession",
+        "global"
+      ],
+      "type": "string"
+    },
+    "ThemeSnapshot": {
+      "additionalProperties": false,
+      "description": "Live host theme, typography, density, and spacing snapshot delivered to plugins.",
+      "properties": {
+        "controlRadius": {
+          "format": "float",
+          "type": "number"
+        },
+        "density": {
+          "type": "string"
+        },
+        "monoFontSize": {
+          "format": "float",
+          "type": "number"
+        },
+        "palette": {
+          "type": "string"
+        },
+        "rowHeight": {
+          "format": "float",
+          "type": "number"
+        },
+        "showDividers": {
+          "type": "boolean"
+        },
+        "spacingUnit": {
+          "format": "float",
+          "type": "number"
+        },
+        "style": {
+          "type": "string"
+        },
+        "uiFontSize": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "controlRadius",
+        "density",
+        "monoFontSize",
+        "palette",
+        "rowHeight",
+        "showDividers",
+        "spacingUnit",
+        "style",
+        "uiFontSize"
+      ],
+      "type": "object"
+    },
+    "UiEvent": {
+      "description": "Typed event addressed to a specific plugin instance.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "click"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "inputChange"
+              ],
+              "type": "string"
+            },
+            "submitted": {
+              "default": false,
+              "type": "boolean"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "selectChange"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "checked": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "toggle"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "checked",
+            "id",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "radioChange"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "expanded": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "disclosureToggle"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "expanded",
+            "id",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "tableSelect"
+              ],
+              "type": "string"
+            },
+            "primary_key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "keys",
+            "kind",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "tableDoubleClick"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "kind",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "ascending": {
+              "type": "boolean"
+            },
+            "column": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "tableSort"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ascending",
+            "column",
+            "kind",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "tableRangeRequest"
+              ],
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/definitions/RangeRequest"
+            }
+          },
+          "required": [
+            "kind",
+            "request"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "expanded": {
+              "type": "boolean"
+            },
+            "key": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "treeToggle"
+              ],
+              "type": "string"
+            },
+            "tree_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "expanded",
+            "key",
+            "kind",
+            "tree_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "treeSelect"
+              ],
+              "type": "string"
+            },
+            "tree_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "keys",
+            "kind",
+            "tree_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "codeNavigate"
+              ],
+              "type": "string"
+            },
+            "symbol": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "address",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "codeRename"
+              ],
+              "type": "string"
+            },
+            "new_name": {
+              "type": "string"
+            },
+            "old_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "kind",
+            "new_name",
+            "old_name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "graph_id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "graphNodeSelect"
+              ],
+              "type": "string"
+            },
+            "node_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "graph_id",
+            "kind",
+            "node_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "hexSelect"
+              ],
+              "type": "string"
+            },
+            "length": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "address",
+            "kind",
+            "length"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "active_tab": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "tabChange"
+              ],
+              "type": "string"
+            },
+            "tabs_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "active_tab",
+            "kind",
+            "tabs_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "contextMenu"
+              ],
+              "type": "string"
+            },
+            "target_key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "kind",
+            "target_key"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "settingChanged"
+              ],
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "value": true
+          },
+          "required": [
+            "key",
+            "kind",
+            "scope",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "selectionChanged"
+              ],
+              "type": "string"
+            },
+            "selection": {
+              "$ref": "#/definitions/SelectionSnapshot"
+            }
+          },
+          "required": [
+            "kind",
+            "selection"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "function_address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "navigationChanged"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "binary_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "projectChanged"
+              ],
+              "type": "string"
+            },
+            "project_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "binary_id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "analysisChanged"
+              ],
+              "type": "string"
+            },
+            "revision": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "binary_id",
+            "kind",
+            "revision"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "cancelRequest"
+              ],
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "request_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "custom"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "payload": {
+              "default": null
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "properties": {
+    "action": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Action"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "analysisRequest": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AnalysisOutputRequest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "archCall": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ArchCallRequest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "context": {
+      "$ref": "#/definitions/Context"
+    },
+    "event": {
+      "$ref": "#/definitions/Event"
+    },
+    "identity": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/InstanceIdentity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mcpCall": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/McpCallRequest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rangeRequest": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RangeRequest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": true,
+    "uiEvent": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/UiEvent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "context",
+    "event",
+    "state"
+  ],
+  "title": "Invocation",
+  "type": "object"
+}

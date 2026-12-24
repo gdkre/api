@@ -1,0 +1,93 @@
+[
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Declarative UI widgets (all 52 Node variants)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "HostServices live bridge (gdk_plugin_init_host_v1)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Secondary OS windows (HostCommand::OpenWindow)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Analysis output providers (custom pseudocode / IL)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Virtualized table range requests (Event::DataRange)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Live process runtime & debugger attach",
+    "linkTime": "Supported (capability-gated)",
+    "native": "Supported (capability-gated)"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Custom CPU architecture engines (Event::ArchCall)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Unsupported",
+    "feature": "Debugger engine C ABI (export_debugger_engine!)",
+    "linkTime": "Supported",
+    "native": "Supported"
+  },
+  {
+    "cloud": "Supported (capability-gated)",
+    "declarative": "Unsupported",
+    "feature": "Remote cloud analysis / decompile / AI",
+    "linkTime": "Unsupported (without cloud feature)",
+    "native": "Unsupported (without cloud feature)"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Supported (kind: agent)",
+    "feature": "AI skills, rules & external MCP configs",
+    "linkTime": "Supported",
+    "native": "Supported (manifest-declared)"
+  },
+  {
+    "cloud": "Unsupported",
+    "declarative": "Supported (kind: theme)",
+    "feature": "Theme palettes & style packs",
+    "linkTime": "Unsupported",
+    "native": "Unsupported"
+  },
+  {
+    "cloud": "Supported (server-enforced)",
+    "declarative": "N/A (no executable code)",
+    "feature": "Sandboxed guest memory & instruction limits",
+    "linkTime": "Unsupported (linked in-process)",
+    "native": "Unsupported (in-process trusted cdylib)"
+  },
+  {
+    "cloud": "Unsupported (intentionally restricted)",
+    "declarative": "Unsupported (intentionally restricted)",
+    "feature": "Private GPUI imports / internal host shell mutation",
+    "linkTime": "Unsupported (intentionally restricted)",
+    "native": "Unsupported (intentionally restricted)"
+  }
+]

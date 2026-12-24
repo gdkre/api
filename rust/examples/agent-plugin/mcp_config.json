@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "example-docs": {
+      "serverUrl": "https://mcp.example.com"
+    }
+  }
+}

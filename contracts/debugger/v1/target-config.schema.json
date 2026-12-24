@@ -1,0 +1,313 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AttachOptions": {
+      "description": "Options applied when attaching to an existing local process.",
+      "properties": {
+        "breakOnAttach": {
+          "default": true,
+          "type": "boolean"
+        },
+        "detachOnExit": {
+          "default": true,
+          "type": "boolean"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "nonInvasive": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "KernelTransportConfig": {
+      "description": "Kernel debugging transport configuration (KDNET, serial COM / VM named pipe, local kernel, or custom).",
+      "oneOf": [
+        {
+          "description": "Network kernel debugging (WinDbg KDNET: `net:port=<port>,key=<key>`).",
+          "properties": {
+            "busParams": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "key": {
+              "type": "string"
+            },
+            "port": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "targetIp": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "transport": {
+              "enum": [
+                "kdnet"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "port",
+            "transport"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Serial port or VM named pipe kernel debugging (`com:port=<port>,baud=<baud>[,pipe][,reconnect]`).",
+          "properties": {
+            "baudRate": {
+              "default": 115200,
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "pipe": {
+              "default": false,
+              "description": "Set true when connecting over a hypervisor/VMware/Hyper-V named pipe.",
+              "type": "boolean"
+            },
+            "port": {
+              "description": "Serial port or pipe name (for example `\"COM1\"` or `\"\\\\\\\\.\\\\pipe\\\\com_1\"`).",
+              "type": "string"
+            },
+            "reconnect": {
+              "default": true,
+              "description": "Automatically reconnect when the pipe resets.",
+              "type": "boolean"
+            },
+            "resets": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "transport": {
+              "enum": [
+                "serial"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "port",
+            "transport"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Local live kernel inspection on the host OS (`-kl` / `AttachKernel(LOCAL)`).",
+          "properties": {
+            "transport": {
+              "enum": [
+                "localKernel"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "transport"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Arbitrary backend-specific kernel connection string (for example QEMU GDB stub or hypervisor).",
+          "properties": {
+            "connection": {
+              "type": "string"
+            },
+            "options": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "transport": {
+              "enum": [
+                "custom"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "connection",
+            "transport"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "Target connection descriptor passed to [`super::DebugEngine::connect`].",
+  "oneOf": [
+    {
+      "description": "Attach to an existing local OS process by PID.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "attachProcess"
+          ],
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AttachOptions"
+            }
+          ],
+          "default": {
+            "breakOnAttach": true,
+            "detachOnExit": true,
+            "nonInvasive": false
+          }
+        },
+        "pid": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "pid"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Launch and debug a new local process.",
+      "properties": {
+        "args": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "breakOnEntry": {
+          "default": true,
+          "type": "boolean"
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "launchProcess"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "suspended": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Connect to a remote debug server (for example `tcp:server=...,port=...` or `gdb://host:port`).",
+      "properties": {
+        "kind": {
+          "enum": [
+            "remote"
+          ],
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "uri": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "uri"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Connect to a kernel debugging target over KDNET, serial/named pipe, local kernel, or custom transport.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "kernel"
+          ],
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "transport": {
+          "$ref": "#/definitions/KernelTransportConfig"
+        }
+      },
+      "required": [
+        "kind",
+        "transport"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Open a crash dump, minidump, or core file for post-mortem analysis.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "dumpFile"
+          ],
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "path": {
+          "type": "string"
+        },
+        "symbolPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "TargetConfig"
+}

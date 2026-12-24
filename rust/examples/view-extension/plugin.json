@@ -1,0 +1,72 @@
+{
+  "apiVersion": 1,
+  "uiSchema": { "min": 1, "max": 2 },
+  "id": "example.view-extension",
+  "name": "Example View Extension",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "example_view_extension.dll",
+  "publisher": "Example",
+  "description": "Adds a Dissector inspector section, a Command Palette command, a contextual Agents reference, an opt-in replacement navigator, and ships a distributable theme and layout.",
+  "icon": "activity",
+  "tabs": [
+    {
+      "id": "ext-navigator",
+      "label": "Alt Navigator",
+      "icon": "activity"
+    }
+  ],
+  "commands": [
+    {
+      "id": "tag-interesting",
+      "label": "View Extension: Tag Current Address Interesting",
+      "category": "Triage",
+      "defaultShortcut": "ctrl+alt+i",
+      "keywords": ["triage", "tag", "inspector"],
+      "action": "tag_interesting",
+      "when": { "requiresBinary": true }
+    },
+    {
+      "id": "reset-extension",
+      "label": "View Extension: Restore Built-In Navigator",
+      "category": "Triage",
+      "keywords": ["reset", "restore", "navigator"],
+      "action": "reset_view"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "triage-inspector-section",
+      "label": "Quick Triage Notes",
+      "point": "dissectorInspector",
+      "placement": { "op": "attach" },
+      "widgetId": "ext-inspector",
+      "when": { "requiresBinary": true }
+    },
+    {
+      "id": "tag-command",
+      "label": "Tag Current Address Interesting",
+      "point": "commandPalette",
+      "placement": { "op": "attach" },
+      "action": "tag_interesting",
+      "when": { "requiresBinary": true }
+    },
+    {
+      "id": "agents-triage-context",
+      "label": "Triage Summary Reference",
+      "point": "agentsContextSource",
+      "placement": { "op": "attach" },
+      "widgetId": "ext-agents-context",
+      "when": { "requiresBinary": true }
+    },
+    {
+      "id": "alt-symbols-navigator",
+      "label": "Alt Symbols Navigator",
+      "point": "sideTool",
+      "placement": { "op": "replace", "target": "navigator.symbols" },
+      "widgetId": "ext-navigator",
+      "canFloat": true,
+      "defaultDock": "left"
+    }
+  ]
+}

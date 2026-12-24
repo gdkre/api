@@ -1,0 +1,417 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Architecture": {
+      "description": "CPU architecture reported by a debugger engine or active target.",
+      "oneOf": [
+        {
+          "enum": [
+            "x86",
+            "x86_64",
+            "arm32",
+            "arm64",
+            "riscV32",
+            "riscV64",
+            "mips32",
+            "mips64",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "other": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "other"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ExecutionState": {
+      "description": "Execution state of a debug session.",
+      "oneOf": [
+        {
+          "properties": {
+            "state": {
+              "enum": [
+                "disconnected"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "state": {
+              "enum": [
+                "running"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "state": {
+              "enum": [
+                "paused"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "state": {
+              "enum": [
+                "stepping"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "exitCode": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "state": {
+              "enum": [
+                "exited"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "error"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "message",
+            "state"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StopReason": {
+      "description": "Reason why a debugged target stopped execution.",
+      "oneOf": [
+        {
+          "properties": {
+            "reason": {
+              "enum": [
+                "initialBreak"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "reason": {
+              "enum": [
+                "userBreak"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "breakpointId": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "breakpoint"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "reason": {
+              "enum": [
+                "singleStep"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "firstChance": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "exception"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "firstChance",
+            "name",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "signal"
+              ],
+              "type": "string"
+            },
+            "signal": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "reason",
+            "signal"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "moduleName": {
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "moduleEvent"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "moduleName",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "reason": {
+              "enum": [
+                "threadEvent"
+              ],
+              "type": "string"
+            },
+            "threadId": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "reason",
+            "threadId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "exitCode": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "processExited"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "description",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TargetKind": {
+      "description": "High-level category of a debug target.",
+      "enum": [
+        "none",
+        "localProcess",
+        "remote",
+        "kernel",
+        "dumpFile"
+      ],
+      "type": "string"
+    }
+  },
+  "description": "Point-in-time snapshot of an active or disconnected [`super::DebugSession`].",
+  "properties": {
+    "activeThreadId": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "architecture": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Architecture"
+        }
+      ],
+      "default": "unknown"
+    },
+    "engineId": {
+      "type": "string"
+    },
+    "extra": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "pid": {
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pointerSize": {
+      "default": 8,
+      "format": "uint8",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "#/definitions/ExecutionState"
+    },
+    "stopAddress": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stopReason": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/StopReason"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targetKind": {
+      "$ref": "#/definitions/TargetKind"
+    },
+    "targetName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "engineId",
+    "state",
+    "targetKind"
+  ],
+  "title": "SessionSnapshot",
+  "type": "object"
+}

@@ -1,0 +1,87 @@
+{
+  "apiVersion": 1,
+  "uiSchema": { "min": 1, "max": 2 },
+  "id": "example.navigator",
+  "name": "Example Navigator",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "example_navigator_plugin.dll",
+  "publisher": "Example",
+  "description": "Large virtualized symbol navigator with resizable columns, search, detail inspector, context actions, shortcuts, settings, theme awareness, and two independent windows.",
+  "icon": "code",
+  "tabs": [
+    {
+      "id": "navigator-main",
+      "label": "Navigator",
+      "icon": "code"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "navigator-root",
+      "label": "Example Navigator",
+      "children": [
+        { "id": "open-nav", "label": "Open Navigator", "tab": "navigator-main" },
+        { "id": "popout-nav", "label": "Toggle Detail Window", "action": "toggle_window", "tab": "navigator-main" }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "toggle-window",
+      "label": "Navigator: Toggle Detail Window",
+      "category": "Navigator",
+      "defaultShortcut": "ctrl+alt+w",
+      "keywords": ["navigator", "window", "popout"],
+      "action": "toggle_window"
+    },
+    {
+      "id": "toggle-bookmark",
+      "label": "Navigator: Toggle Bookmark",
+      "category": "Navigator",
+      "defaultShortcut": "ctrl+alt+b",
+      "keywords": ["navigator", "bookmark"],
+      "action": "toggle_bookmark"
+    }
+  ],
+  "settingsSchema": [
+    {
+      "key": "pageSize",
+      "section": "navigator",
+      "label": "Viewport Page Size",
+      "description": "Number of rows fetched per virtual table range request.",
+      "kind": { "type": "number", "min": 16, "max": 256, "step": 16 },
+      "default": 64,
+      "maxScope": "project"
+    },
+    {
+      "key": "showThunks",
+      "section": "navigator",
+      "label": "Show Thunks",
+      "description": "Include import thunk stubs in virtual navigator slices.",
+      "kind": { "type": "toggle" },
+      "default": true,
+      "maxScope": "layout"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "navigator-side-tool",
+      "label": "Example Navigator",
+      "point": "sideTool",
+      "placement": { "op": "attach" },
+      "icon": "code",
+      "widgetId": "navigator-main",
+      "canFloat": true,
+      "defaultDock": "left"
+    },
+    {
+      "id": "navigator-detail-window",
+      "label": "Navigator Detail Window",
+      "point": "floatingWindow",
+      "placement": { "op": "attach" },
+      "widgetId": "navigator-detail",
+      "canFloat": true
+    }
+  ]
+}

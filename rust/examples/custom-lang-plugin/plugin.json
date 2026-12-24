@@ -1,0 +1,46 @@
+{
+  "apiVersion": 1,
+  "uiSchema": { "min": 1, "max": 2 },
+  "id": "example.pseudo-lang",
+  "name": "Example Pseudocode Language",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "example_custom_lang_plugin.dll",
+  "publisher": "Example",
+  "description": "Adds a custom Python-like pseudocode language and secondary Stack IL tier without changing GDK.",
+  "icon": "code",
+  "tabs": [
+    {
+      "id": "pseudo-lang",
+      "label": "Pseudo Lang",
+      "icon": "code"
+    }
+  ],
+  "analysisOutputs": [
+    {
+      "id": "example.pseudo.python",
+      "displayName": "Pseudo: Python",
+      "shortLabel": "Python",
+      "category": { "group": "pseudocode" },
+      "language": "python",
+      "requiredData": ["disassembly", "symbols"],
+      "supportedPresentations": ["listing", "linear", "graph"],
+      "defaultPresentation": "listing",
+      "syntaxTokens": [
+        { "id": "pseudo.opcode", "baseRole": "keyword" }
+      ],
+      "priority": 100
+    },
+    {
+      "id": "example.il.stack",
+      "displayName": "IL: Stack",
+      "shortLabel": "Stack IL",
+      "category": { "group": "il" },
+      "language": "stack_il",
+      "requiredData": ["disassembly", "controlFlow"],
+      "supportedPresentations": ["listing", "graph"],
+      "defaultPresentation": "listing",
+      "priority": 110
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "category": "starter",
+    "label": "increment counter",
+    "description": "Increment the starter plugin counter.",
+    "action": "increment",
+    "widget": "main",
+    "default": { "ctrl": true, "alt": true, "shift": false, "key": "s" }
+  }
+]

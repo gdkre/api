@@ -1,0 +1,164 @@
+[
+  {
+    "allowsUserReplacement": false,
+    "description": "Primary left navigation rail icon slot (additive; built-in slots protected).",
+    "id": "nav.rail",
+    "variant": "NavRail"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Center workspace document tab (supports user opt-in replacement).",
+    "id": "workspace.document_tab",
+    "variant": "DocumentTab"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Left/right dockable tool pane (supports user opt-in replacement).",
+    "id": "workspace.side_tool",
+    "variant": "SideTool"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Bottom dockable drawer pane (supports user opt-in replacement).",
+    "id": "workspace.drawer",
+    "variant": "Drawer"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Secondary OS window rendered via HostCommand::OpenWindow.",
+    "id": "workspace.floating_window",
+    "variant": "FloatingWindow"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Plugins dropdown menu item or submenu.",
+    "id": "shell.menu_bar",
+    "variant": "MenuBar"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Context menu entry on supported rows/addresses.",
+    "id": "shell.context_menu",
+    "variant": "ContextMenu"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Unified command palette entry.",
+    "id": "shell.command_palette",
+    "variant": "CommandPalette"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Customizable keyboard shortcut bound to a stable action ID.",
+    "id": "shell.keybinding",
+    "variant": "Keybinding"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Action surfaced for the active dissector address.",
+    "id": "dissector.address_action",
+    "variant": "AddressAction"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Selection detail view panel (supports user opt-in replacement).",
+    "id": "dissector.selection_detail",
+    "variant": "SelectionDetail"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Extra column contributed to the Symbols virtual table.",
+    "id": "table.symbols.column",
+    "variant": "SymbolsColumn"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Extra column contributed to the Sections virtual table.",
+    "id": "table.sections.column",
+    "variant": "SectionsColumn"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Extra column contributed to the Strings virtual table.",
+    "id": "table.strings.column",
+    "variant": "StringsColumn"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Extra column contributed to the Xrefs virtual table.",
+    "id": "table.xrefs.column",
+    "variant": "XrefsColumn"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Annotation or marker slot inside the disassembly gutter.",
+    "id": "dissector.listing.gutter",
+    "variant": "ListingGutter"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Inline decoration attached to a disassembly/pseudocode line.",
+    "id": "dissector.listing.decoration",
+    "variant": "ListingDecoration"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Compact status bar readout segment.",
+    "id": "shell.status_bar",
+    "variant": "StatusBarItem"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Typed plugin settings schema rendered inside host Settings.",
+    "id": "settings.panel",
+    "variant": "Settings"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Home view section or replacement candidate.",
+    "id": "view.home.region",
+    "variant": "HomeRegion"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Contextual reference source surfaced to Agents.",
+    "id": "view.agents.context_source",
+    "variant": "AgentsContextSource"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Panel inside Agents workspace (supports user opt-in replacement).",
+    "id": "view.agents.panel",
+    "variant": "AgentsPanel"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Dissector workspace header control group or replacement.",
+    "id": "view.dissector.header",
+    "variant": "DissectorHeader"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Dissector inspector section or replacement.",
+    "id": "view.dissector.inspector",
+    "variant": "DissectorInspector"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Triage summary section or replacement.",
+    "id": "view.triage.section",
+    "variant": "TriageSection"
+  },
+  {
+    "allowsUserReplacement": false,
+    "description": "Overlay badge or annotation inside the CFG/graph view.",
+    "id": "view.graph.overlay",
+    "variant": "GraphOverlay"
+  },
+  {
+    "allowsUserReplacement": true,
+    "description": "Debugger tool panel (supports user opt-in replacement).",
+    "id": "view.debugger.panel",
+    "variant": "DebuggerPanel"
+  }
+]

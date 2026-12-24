@@ -1,0 +1,5186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "AnalysisOutputPayload": {
+      "description": "Output content returned by an analysis output provider.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "empty"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "document": {
+              "$ref": "#/definitions/MappedOutputDocument"
+            },
+            "kind": {
+              "enum": [
+                "mapped"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "document",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "customUi"
+              ],
+              "type": "string"
+            },
+            "root": {
+              "$ref": "#/definitions/Node"
+            }
+          },
+          "required": [
+            "kind",
+            "root"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AnalysisOutputResponse": {
+      "additionalProperties": false,
+      "description": "Complete response returned by a plugin for `Event::AnalysisOutput`.",
+      "properties": {
+        "outputId": {
+          "type": "string"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/AnalysisOutputPayload"
+            }
+          ],
+          "default": {
+            "kind": "empty"
+          }
+        },
+        "presentationId": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OutputStatus"
+            }
+          ],
+          "default": {
+            "state": "ready"
+          }
+        }
+      },
+      "required": [
+        "outputId",
+        "presentationId",
+        "requestId",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "ArchCallResponse": {
+      "description": "Architecture engine response payload carried inside [`crate::widgets::Output`].",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Disassembly response returned by an architecture plugin.",
+          "properties": {
+            "instructions": {
+              "items": {
+                "$ref": "#/definitions/DecodedInsn"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "disassemble"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "instructions",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Assembly response returned by an architecture plugin.",
+          "properties": {
+            "bytes": {
+              "items": {
+                "format": "uint8",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "instructions": {
+              "items": {
+                "$ref": "#/definitions/DecodedInsn"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "assemble"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "bytes",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "IL lifting response returned by an architecture plugin.",
+          "properties": {
+            "instructions": {
+              "items": {
+                "$ref": "#/definitions/LiftedInsn"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "lift"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "instructions",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "BadgeTone": {
+      "description": "Semantic tone for [`Node::Badge`].",
+      "enum": [
+        "neutral",
+        "accent",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "type": "string"
+    },
+    "ContextMenuItem": {
+      "additionalProperties": false,
+      "description": "One right-click context menu item attached to a [`Node::Table`] row.",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "danger": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "separatorBefore": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "label"
+      ],
+      "type": "object"
+    },
+    "DecodedInsn": {
+      "additionalProperties": false,
+      "description": "Structured instruction returned by a plugin disassembler.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "branchTarget": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dataTarget": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "flow": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/InsnFlow"
+            }
+          ],
+          "default": "next"
+        },
+        "invalid": {
+          "default": false,
+          "type": "boolean"
+        },
+        "length": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "mnemonic": {
+          "type": "string"
+        },
+        "operands": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "padding": {
+          "default": false,
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "$ref": "#/definitions/InsnToken"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "address",
+        "length",
+        "mnemonic"
+      ],
+      "type": "object"
+    },
+    "DiffLineKind": {
+      "description": "Change kind for one row inside [`Node::DiffView`].",
+      "enum": [
+        "unchanged",
+        "added",
+        "removed",
+        "modified",
+        "header"
+      ],
+      "type": "string"
+    },
+    "DiffLineRow": {
+      "additionalProperties": false,
+      "description": "One row inside [`Node::DiffView`].",
+      "properties": {
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DiffLineKind"
+            }
+          ],
+          "default": "unchanged"
+        },
+        "leftLine": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "leftText": {
+          "default": "",
+          "type": "string"
+        },
+        "rightLine": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rightText": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "HexHighlightRange": {
+      "additionalProperties": false,
+      "description": "Highlighted byte range inside [`Node::HexView`].",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "start": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BadgeTone"
+            }
+          ],
+          "default": "neutral"
+        }
+      },
+      "required": [
+        "length",
+        "start"
+      ],
+      "type": "object"
+    },
+    "HostCommand": {
+      "description": "Host-side UI/workspace command requested by a plugin in [`Output::host_commands`].",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Add an executable or module path to the active project's binaries list (and recent binaries).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "addBinary"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Open a binary in the dissector / analysis options dialog.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "openBinary"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Attach GDK's interactive debugger to a running process and switch to Dissector.",
+          "properties": {
+            "image_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "attachDebugger"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pid": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "pid"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Copy plain text to the host system clipboard.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "copyText"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Open or focus a secondary OS window rendering the plugin widget with matching `id` (`region == \"window\"`).",
+          "properties": {
+            "height": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "openWindow"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "width": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Close an open secondary OS window by widget `id`.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "closeWindow"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Switch to the Disassembly view and navigate to an absolute virtual address or image-relative RVA.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "navigateAddress"
+              ],
+              "type": "string"
+            },
+            "rva": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Append a structured log entry to the host Output console under this plugin's name.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "log"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "default": "",
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HostSubscription": {
+      "description": "Change event categories a plugin instance may subscribe to.",
+      "enum": [
+        "selection",
+        "navigation",
+        "project",
+        "binary",
+        "analysis",
+        "theme",
+        "settings"
+      ],
+      "type": "string"
+    },
+    "IlBinaryOp": {
+      "description": "Binary IL operation.",
+      "enum": [
+        "add",
+        "subtract",
+        "multiply",
+        "unsignedDivide",
+        "signedDivide",
+        "unsignedRemainder",
+        "signedRemainder",
+        "and",
+        "or",
+        "xor",
+        "shiftLeft",
+        "logicalShiftRight",
+        "arithmeticShiftRight",
+        "rotateLeft",
+        "rotateRight",
+        "equal",
+        "unsignedLess",
+        "signedLess"
+      ],
+      "type": "string"
+    },
+    "IlBlock": {
+      "additionalProperties": false,
+      "description": "Basic block of statements inside a single lifted instruction's [`LiftedGraph`].",
+      "properties": {
+        "id": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "statements": {
+          "items": {
+            "$ref": "#/definitions/IlStatement"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statements"
+      ],
+      "type": "object"
+    },
+    "IlEffects": {
+      "additionalProperties": false,
+      "description": "Side-effect descriptor for [`IlOp::Transfer`] and [`IlOp::Unsupported`].",
+      "properties": {
+        "control": {
+          "default": false,
+          "type": "boolean"
+        },
+        "mayTrap": {
+          "default": false,
+          "type": "boolean"
+        },
+        "memory": {
+          "items": {
+            "$ref": "#/definitions/IlMemoryEffect"
+          },
+          "type": "array"
+        },
+        "reads": {
+          "items": {
+            "$ref": "#/definitions/IlStorage"
+          },
+          "type": "array"
+        },
+        "unknown": {
+          "default": false,
+          "type": "boolean"
+        },
+        "writes": {
+          "items": {
+            "$ref": "#/definitions/IlStorage"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "IlExtension": {
+      "description": "Width-extension kind.",
+      "enum": [
+        "zero",
+        "sign"
+      ],
+      "type": "string"
+    },
+    "IlFlagWrite": {
+      "description": "Single flag update inside an [`IlOp::Flags`] statement.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "flag": {
+              "$ref": "#/definitions/IlStorage"
+            },
+            "kind": {
+              "enum": [
+                "formula"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "flag",
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "flag": {
+              "$ref": "#/definitions/IlStorage"
+            },
+            "kind": {
+              "enum": [
+                "preserve"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "flag",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "flag": {
+              "$ref": "#/definitions/IlStorage"
+            },
+            "kind": {
+              "enum": [
+                "unspecified"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "flag",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "IlMemoryEffect": {
+      "additionalProperties": false,
+      "description": "Side-effect summary for memory accesses in [`IlEffects`].",
+      "properties": {
+        "ordering": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/IlOrdering"
+            }
+          ],
+          "default": "ordinary"
+        },
+        "read": {
+          "default": false,
+          "type": "boolean"
+        },
+        "space": {
+          "type": "string"
+        },
+        "write": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "type": "object"
+    },
+    "IlOp": {
+      "description": "Machine-level IL operation emitted by a plugin lifter.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "copy"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "high": {
+              "default": 0,
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "low": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "constant"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "low",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/IlUnknownKind"
+            },
+            "op": {
+              "enum": [
+                "unknown"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "read"
+              ],
+              "type": "string"
+            },
+            "storage": {
+              "$ref": "#/definitions/IlStorage"
+            }
+          },
+          "required": [
+            "op",
+            "storage"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/IlUnaryOp"
+            },
+            "op": {
+              "enum": [
+                "unary"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/IlBinaryOp"
+            },
+            "left": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "binary"
+              ],
+              "type": "string"
+            },
+            "right": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "op",
+            "right"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "lsb": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "extract"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "lsb",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/IlExtension"
+            },
+            "op": {
+              "enum": [
+                "extend"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "high": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "low": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "concat"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "high",
+            "low",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "on_false": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "on_true": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "select"
+              ],
+              "type": "string"
+            },
+            "predicate": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "on_false",
+            "on_true",
+            "op",
+            "predicate"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "load"
+              ],
+              "type": "string"
+            },
+            "ordering": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/IlOrdering"
+                }
+              ],
+              "default": "ordinary"
+            },
+            "space": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "op",
+            "space"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "write"
+              ],
+              "type": "string"
+            },
+            "storage": {
+              "$ref": "#/definitions/IlStorage"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "storage",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "store"
+              ],
+              "type": "string"
+            },
+            "ordering": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/IlOrdering"
+                }
+              ],
+              "default": "ordinary"
+            },
+            "space": {
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "address",
+            "op",
+            "space",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "flags"
+              ],
+              "type": "string"
+            },
+            "producer": {
+              "type": "string"
+            },
+            "writes": {
+              "items": {
+                "$ref": "#/definitions/IlFlagWrite"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "producer",
+            "writes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "arguments": {
+              "default": [],
+              "items": {
+                "format": "uint32",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "intrinsic"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "effects": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/IlEffects"
+                }
+              ],
+              "default": {
+                "control": false,
+                "mayTrap": false,
+                "unknown": false
+              }
+            },
+            "op": {
+              "enum": [
+                "unsupported"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "fence"
+              ],
+              "type": "string"
+            },
+            "ordering": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/IlOrdering"
+                }
+              ],
+              "default": "ordinary"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "nop"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "jump"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "on_false": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "on_true": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "branch"
+              ],
+              "type": "string"
+            },
+            "predicate": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "on_false",
+            "on_true",
+            "op",
+            "predicate"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "effects": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/IlEffects"
+                }
+              ],
+              "default": {
+                "control": false,
+                "mayTrap": false,
+                "unknown": false
+              }
+            },
+            "kind": {
+              "$ref": "#/definitions/IlTransferKind"
+            },
+            "op": {
+              "enum": [
+                "transfer"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "op",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "return"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "trap"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "op"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "IlOrdering": {
+      "description": "Memory ordering for loads, stores, and fences.",
+      "enum": [
+        "ordinary",
+        "volatile",
+        "acquire",
+        "release",
+        "sequential"
+      ],
+      "type": "string"
+    },
+    "IlStatement": {
+      "additionalProperties": false,
+      "description": "One IL statement in a [`LiftedGraph`].",
+      "properties": {
+        "operation": {
+          "$ref": "#/definitions/IlOp"
+        },
+        "output": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outputWidth": {
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "type": "object"
+    },
+    "IlStorage": {
+      "additionalProperties": false,
+      "description": "Physical bit-slice of a register bank declared in the architecture manifest.",
+      "properties": {
+        "bank": {
+          "type": "string"
+        },
+        "bitOffset": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "width": {
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bank",
+        "width"
+      ],
+      "type": "object"
+    },
+    "IlTransferKind": {
+      "description": "Control-transfer kind for [`IlOp::Transfer`].",
+      "enum": [
+        "jump",
+        "call",
+        "return"
+      ],
+      "type": "string"
+    },
+    "IlUnaryOp": {
+      "description": "Unary IL operation.",
+      "enum": [
+        "not",
+        "negate",
+        "populationCount"
+      ],
+      "type": "string"
+    },
+    "IlUnknownKind": {
+      "description": "Unknown value source kind.",
+      "enum": [
+        "runtimeInput",
+        "unspecified"
+      ],
+      "type": "string"
+    },
+    "InsnFlow": {
+      "description": "Control-flow classification of a decoded instruction.",
+      "enum": [
+        "next",
+        "unconditionalBranch",
+        "conditionalBranch",
+        "indirectBranch",
+        "call",
+        "indirectCall",
+        "return",
+        "exception",
+        "interrupt",
+        "stop"
+      ],
+      "type": "string"
+    },
+    "InsnToken": {
+      "additionalProperties": false,
+      "description": "Single formatted disassembly token.",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/InsnTokenKind"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "type": "object"
+    },
+    "InsnTokenKind": {
+      "description": "Syntax-highlighting token kind for formatted disassembly instructions.",
+      "enum": [
+        "mnemonic",
+        "register",
+        "immediate",
+        "address",
+        "memory",
+        "punctuation",
+        "symbol",
+        "whitespace",
+        "comment"
+      ],
+      "type": "string"
+    },
+    "InspectorField": {
+      "additionalProperties": false,
+      "description": "One field row inside [`InspectorSection`].",
+      "properties": {
+        "action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextTone"
+            }
+          ],
+          "default": "default"
+        },
+        "typeName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "InspectorSection": {
+      "additionalProperties": false,
+      "description": "Named group inside [`Node::Inspector`].",
+      "properties": {
+        "collapsed": {
+          "type": "boolean"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/definitions/InspectorField"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "fields",
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "LiftedGraph": {
+      "additionalProperties": false,
+      "description": "Self-contained lifted machine-semantics graph for one decoded instruction.",
+      "properties": {
+        "blocks": {
+          "items": {
+            "$ref": "#/definitions/IlBlock"
+          },
+          "type": "array"
+        },
+        "entry": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blocks",
+        "entry"
+      ],
+      "type": "object"
+    },
+    "LiftedInsn": {
+      "additionalProperties": false,
+      "description": "One decoded instruction paired with its lifted GDK IL graph.",
+      "properties": {
+        "decoded": {
+          "$ref": "#/definitions/DecodedInsn"
+        },
+        "il": {
+          "$ref": "#/definitions/LiftedGraph"
+        }
+      },
+      "required": [
+        "decoded",
+        "il"
+      ],
+      "type": "object"
+    },
+    "MappedOutputDocument": {
+      "additionalProperties": false,
+      "description": "Structured, address-mapped analysis output document rendered with full host code interactions.",
+      "properties": {
+        "diagnostics": {
+          "items": {
+            "$ref": "#/definitions/OutputDiagnostic"
+          },
+          "type": "array"
+        },
+        "functionAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "graph": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OutputGraph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/definitions/MappedOutputLine"
+          },
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        },
+        "totalLines": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    },
+    "MappedOutputLine": {
+      "additionalProperties": false,
+      "description": "One stable source/IL line with address mapping and clickable/hoverable tokens.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "addressRange": {
+          "items": [
+            {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "foldEndLine": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "isHeader": {
+          "type": "boolean"
+        },
+        "lineNo": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "tokens": {
+          "items": {
+            "$ref": "#/definitions/MappedToken"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lineNo",
+        "tokens"
+      ],
+      "type": "object"
+    },
+    "MappedToken": {
+      "additionalProperties": false,
+      "description": "One tokenized span on a [`MappedOutputLine`].\n\nOnly tokens with an explicit `target_address` or `xref_address` are navigable; unmapped tokens never receive invented host jump targets.",
+      "properties": {
+        "customRole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hoverDetail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "renameable": {
+          "type": "boolean"
+        },
+        "role": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OutputTokenRole"
+            }
+          ],
+          "default": "default"
+        },
+        "symbolName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "xrefAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "MenuActionItem": {
+      "additionalProperties": false,
+      "description": "Menu action entry with optional shortcut, checked indicator, disabled state, and nested submenu.",
+      "properties": {
+        "action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/definitions/MenuActionItem"
+          },
+          "type": "array"
+        },
+        "danger": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "separatorBefore": {
+          "type": "boolean"
+        },
+        "shortcut": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "text"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "code"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "input"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "placeholder": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "default": "",
+              "type": "string"
+            },
+            "width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "checkbox"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "select"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "options": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "value": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "options"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "danger": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "button"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "primary": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "danger": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "iconButton"
+              ],
+              "type": "string"
+            },
+            "primary": {
+              "type": "boolean"
+            },
+            "tooltip": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "icon",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "divider"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "filePickerButton"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "primary": {
+              "type": "boolean"
+            },
+            "prompt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tooltip": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "row"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "children",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "column"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "children",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cell_tones": {
+              "items": {
+                "items": {
+                  "$ref": "#/definitions/TextTone"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "column_widths": {
+              "items": {
+                "format": "float",
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "columns": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "context_menu": {
+              "items": {
+                "$ref": "#/definitions/ContextMenuItem"
+              },
+              "type": "array"
+            },
+            "double_click_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "empty_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "table"
+              ],
+              "type": "string"
+            },
+            "max_height": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "row_depths": {
+              "items": {
+                "format": "uint",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "row_keys": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "row_tones": {
+              "items": {
+                "$ref": "#/definitions/TextTone"
+              },
+              "type": "array"
+            },
+            "rows": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "select_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selected_key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sort_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sort_ascending": {
+              "type": "boolean"
+            },
+            "sort_column": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "columns",
+            "kind",
+            "rows"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "progress"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "max": {
+              "format": "double",
+              "type": "number"
+            },
+            "value": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "max",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SplitDirection"
+                }
+              ],
+              "default": "horizontal"
+            },
+            "first": {
+              "$ref": "#/definitions/Node"
+            },
+            "kind": {
+              "enum": [
+                "split"
+              ],
+              "type": "string"
+            },
+            "ratio": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "second": {
+              "$ref": "#/definitions/Node"
+            }
+          },
+          "required": [
+            "first",
+            "kind",
+            "second"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "tabs"
+              ],
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tabs": {
+              "items": {
+                "$ref": "#/definitions/TabItem"
+              },
+              "type": "array"
+            },
+            "trailing": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "tabs"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "badge"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BadgeTone"
+                }
+              ],
+              "default": "neutral"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "statusBar"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "dismiss_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "banner"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BadgeTone"
+                }
+              ],
+              "default": "neutral"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Flush 30px workspace header bar with left and right control groups.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "headerBar"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "right": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Styled, sized, or syntax-highlighted text label.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "styledText"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SyntaxLanguage"
+                }
+              ],
+              "default": "plain"
+            },
+            "size": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Inline multi-span rich text (e.g. `ClassName : BaseClass, IInterface`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "richText"
+              ],
+              "type": "string"
+            },
+            "size": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "spans": {
+              "items": {
+                "$ref": "#/definitions/TextSpan"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "spans"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Editor-style syntax-highlighted code viewer with optional line numbers and copy button.",
+          "properties": {
+            "copy_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "codeView"
+              ],
+              "type": "string"
+            },
+            "language": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SyntaxLanguage"
+                }
+              ],
+              "default": "plain"
+            },
+            "line_numbers": {
+              "type": "boolean"
+            },
+            "lines": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Compact selectable mode/scope/filter pill button.",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "action_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "compact": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "pill"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Two-part file picker chip (`prefix | value`) that opens a native file dialog.",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "filled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "pickerChip"
+              ],
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tooltip": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "kind",
+            "prefix",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Full-width single-line search input without an external label.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "searchInput"
+              ],
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "placeholder": {
+              "type": "string"
+            },
+            "value": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "placeholder"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Compact key-value metadata row.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "keyValue"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "label_width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "value": {
+              "type": "string"
+            },
+            "value_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Section title or collapsible group/assembly dropdown header.",
+          "properties": {
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "collapsed": {
+              "type": "boolean"
+            },
+            "collapsible": {
+              "type": "boolean"
+            },
+            "count": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "sectionHeader"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Rich native list/detail row supporting selection accent bar, badges, syntax-highlighted columns, and subtitles.",
+          "properties": {
+            "accent_bar": {
+              "type": "boolean"
+            },
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "badge": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "badge_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            },
+            "bordered": {
+              "type": "boolean"
+            },
+            "indent": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "listRow"
+              ],
+              "type": "string"
+            },
+            "prefix": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prefix_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prefix_action_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prefix_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            },
+            "prefix_width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "secondary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secondary_language": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SyntaxLanguage"
+                }
+              ],
+              "default": "plain"
+            },
+            "secondary_width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "selected": {
+              "type": "boolean"
+            },
+            "subtitle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subtitle_language": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SyntaxLanguage"
+                }
+              ],
+              "default": "plain"
+            },
+            "title": {
+              "type": "string"
+            },
+            "title_language": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/SyntaxLanguage"
+                }
+              ],
+              "default": "plain"
+            },
+            "title_muted": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            },
+            "trailing": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trailing_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            }
+          },
+          "required": [
+            "kind",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Structured flex column container (sidebars, drawers, scrollable panes).",
+          "properties": {
+            "border_bottom": {
+              "type": "boolean"
+            },
+            "border_right": {
+              "type": "boolean"
+            },
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "fill": {
+              "type": "boolean"
+            },
+            "gap": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "panel"
+              ],
+              "type": "string"
+            },
+            "padding": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "scroll_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scrollable": {
+              "type": "boolean"
+            },
+            "surface": {
+              "type": "boolean"
+            },
+            "width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "children",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Configurable horizontal flex row with alignment, spacing, and optional border/surface.",
+          "properties": {
+            "align_baseline": {
+              "type": "boolean"
+            },
+            "border_bottom": {
+              "type": "boolean"
+            },
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "gap": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "justify_between": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "flexRow"
+              ],
+              "type": "string"
+            },
+            "padding_x": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "padding_y": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "surface": {
+              "type": "boolean"
+            },
+            "wrap": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "children",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Centered full-bleed empty or landing container.",
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "gap": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "center"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "children",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Full-height flush horizontal split pane with fixed pixel sidebar width or ratio.",
+          "properties": {
+            "first": {
+              "$ref": "#/definitions/Node"
+            },
+            "first_width": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "splitPane"
+              ],
+              "type": "string"
+            },
+            "ratio": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "second": {
+              "$ref": "#/definitions/Node"
+            }
+          },
+          "required": [
+            "first",
+            "kind",
+            "second"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Toggle switch control using the shared host switch primitive.",
+          "properties": {
+            "a11y_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "checked": {
+              "default": false,
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "switch"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Mutually exclusive radio group control.",
+          "properties": {
+            "disabled": {
+              "type": "boolean"
+            },
+            "horizontal": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "radioGroup"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "options": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "value": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "options"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Expandable disclosure row with optional summary text and nested children.",
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "expanded": {
+              "default": false,
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "disclosure"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_toggle_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Multiline text input with inline validation feedback.",
+          "properties": {
+            "disabled": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "textArea"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "on_change_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "placeholder": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rows": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "validation_error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Dropdown menu button with nested submenu items, shortcuts, and check states.",
+          "properties": {
+            "compact": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/definitions/MenuActionItem"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "menuButton"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "items",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Virtualized disclosure tree with stable keys, expansion, selection, and context actions.",
+          "properties": {
+            "context_menu": {
+              "items": {
+                "$ref": "#/definitions/ContextMenuItem"
+              },
+              "type": "array"
+            },
+            "empty_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "tree"
+              ],
+              "type": "string"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/definitions/TreeNodeItem"
+              },
+              "type": "array"
+            },
+            "on_activate_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_select_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_toggle_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selected_keys": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "nodes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Virtualized table with column metadata, range requests, multi-select, and loading/error states.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "virtualTable"
+              ],
+              "type": "string"
+            },
+            "spec": {
+              "$ref": "#/definitions/VirtualTableSpec"
+            }
+          },
+          "required": [
+            "kind",
+            "spec"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Searchable list with built-in filter input, selection, loading, error, and empty states.",
+          "properties": {
+            "empty_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/definitions/SearchListItem"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "searchableList"
+              ],
+              "type": "string"
+            },
+            "loading": {
+              "type": "boolean"
+            },
+            "on_activate_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_query_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_select_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "placeholder": {
+              "default": "",
+              "type": "string"
+            },
+            "query": {
+              "default": "",
+              "type": "string"
+            },
+            "selected_key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "items",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Structured confirmation or input dialog card.",
+          "properties": {
+            "body": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "cancel_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confirm_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confirm_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dismiss_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "dialog"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BadgeTone"
+                }
+              ],
+              "default": "neutral"
+            }
+          },
+          "required": [
+            "body",
+            "id",
+            "kind",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Actionable notification card matching host notification styling.",
+          "properties": {
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dismiss_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "notification"
+              ],
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BadgeTone"
+                }
+              ],
+              "default": "neutral"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "message",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Unified empty, loading, or error state surface with optional retry action.",
+          "properties": {
+            "action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "stateNotice"
+              ],
+              "type": "string"
+            },
+            "notice_kind": {
+              "$ref": "#/definitions/StateNoticeKind"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "notice_kind",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Explicit scrollable viewport container with stable scroll persistence key.",
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "horizontal": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "scrollArea"
+              ],
+              "type": "string"
+            },
+            "max_height": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "scroll_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "children",
+            "kind",
+            "scroll_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Reusable themed vector icon by Phosphor name.",
+          "properties": {
+            "a11y_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "icon"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "size": {
+              "format": "float",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextTone"
+                }
+              ],
+              "default": "default"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Form container grouping labeled fields with optional submit action.",
+          "properties": {
+            "children": {
+              "items": {
+                "$ref": "#/definitions/Node"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "form"
+              ],
+              "type": "string"
+            },
+            "submit_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "children",
+            "id",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Labeled form field wrapper with description and inline validation error message.",
+          "properties": {
+            "control": {
+              "$ref": "#/definitions/Node"
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "formField"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "validation_error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "control",
+            "kind",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Domain surface: hex/ASCII byte viewer with address selection and highlight ranges.",
+          "properties": {
+            "base_address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "bytes_hex": {
+              "type": "string"
+            },
+            "bytes_per_row": {
+              "default": 16,
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "highlights": {
+              "items": {
+                "$ref": "#/definitions/HexHighlightRange"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "hexView"
+              ],
+              "type": "string"
+            },
+            "on_navigate_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_select_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selected_address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "base_address",
+            "bytes_hex",
+            "id",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Domain surface: node-and-edge graph with optional overview mini-map.",
+          "properties": {
+            "edges": {
+              "items": {
+                "$ref": "#/definitions/OutputGraphEdge"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "graphView"
+              ],
+              "type": "string"
+            },
+            "nodes": {
+              "items": {
+                "$ref": "#/definitions/OutputGraphNode"
+              },
+              "type": "array"
+            },
+            "on_navigate_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "on_select_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selected_node": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "show_minimap": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "edges",
+            "id",
+            "kind",
+            "nodes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Domain surface: side-by-side or unified diff viewer.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "diffView"
+              ],
+              "type": "string"
+            },
+            "left_title": {
+              "type": "string"
+            },
+            "right_title": {
+              "type": "string"
+            },
+            "rows": {
+              "items": {
+                "$ref": "#/definitions/DiffLineRow"
+              },
+              "type": "array"
+            },
+            "unified": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "left_title",
+            "right_title",
+            "rows"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Domain surface: structured property/header/type inspector with collapsible sections.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "inspector"
+              ],
+              "type": "string"
+            },
+            "on_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sections": {
+              "items": {
+                "$ref": "#/definitions/InspectorSection"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "sections",
+            "title"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Domain surface: conversation or tool execution transcript block.",
+          "properties": {
+            "badge_tone": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BadgeTone"
+                }
+              ],
+              "default": "neutral"
+            },
+            "body": {
+              "type": "string"
+            },
+            "collapsed": {
+              "type": "boolean"
+            },
+            "collapsible": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "transcriptBlock"
+              ],
+              "type": "string"
+            },
+            "on_toggle_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "role": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TranscriptRole"
+                }
+              ],
+              "default": "assistant"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timestamp": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "body",
+            "id",
+            "kind",
+            "title"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "OutputDiagnostic": {
+      "additionalProperties": false,
+      "description": "Diagnostic note attached to an analysis output line or document.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lineNo": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BadgeTone"
+            }
+          ],
+          "default": "neutral"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "type": "object"
+    },
+    "OutputGraph": {
+      "additionalProperties": false,
+      "description": "Optional graph representation returned alongside or instead of linear lines.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/definitions/OutputGraphEdge"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/definitions/OutputGraphNode"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "edges",
+        "nodes"
+      ],
+      "type": "object"
+    },
+    "OutputGraphEdge": {
+      "additionalProperties": false,
+      "description": "Directed edge between two [`OutputGraphNode`]s.",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "OutputGraphNode": {
+      "additionalProperties": false,
+      "description": "Optional graph node emitted by graph-capable output providers.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextTone"
+            }
+          ],
+          "default": "default"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "OutputStatus": {
+      "description": "Status of an [`AnalysisOutputResponse`].",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "ready"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "unavailable"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason",
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "state": {
+              "enum": [
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "state"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "OutputTokenRole": {
+      "description": "Semantic syntax token role mapped directly to GDK host theme tokens.",
+      "enum": [
+        "default",
+        "keyword",
+        "type",
+        "function",
+        "variable",
+        "register",
+        "immediate",
+        "stringLiteral",
+        "comment",
+        "operator",
+        "address",
+        "label",
+        "punctuation",
+        "symbol",
+        "diagnostic",
+        "muted"
+      ],
+      "type": "string"
+    },
+    "PluginErrorInfo": {
+      "additionalProperties": false,
+      "description": "Structured actionable error returned by a plugin or host rejection.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "recoverable": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "RequestProgress": {
+      "additionalProperties": false,
+      "description": "Structured progress indicator emitted by a plugin for long-running work.",
+      "properties": {
+        "cancellable": {
+          "default": false,
+          "type": "boolean"
+        },
+        "fraction": {
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase",
+        "requestId"
+      ],
+      "type": "object"
+    },
+    "RowPatch": {
+      "description": "Incremental row patch for a virtualized plugin table without rebuilding the full dataset.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cells": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "depth": {
+              "default": 0,
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "index": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "key": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "insert"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cells",
+            "index",
+            "key",
+            "op",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cells": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "key": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "update"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cells",
+            "key",
+            "op",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "remove"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "op",
+            "table_id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "reset"
+              ],
+              "type": "string"
+            },
+            "table_id": {
+              "type": "string"
+            },
+            "total_rows": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "table_id",
+            "total_rows"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ScopedViewState": {
+      "additionalProperties": false,
+      "description": "Explicitly versioned, scoped, serializable plugin view state.",
+      "properties": {
+        "data": {
+          "default": null
+        },
+        "revision": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "default": 1,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StateScope"
+            }
+          ],
+          "default": "instance"
+        }
+      },
+      "type": "object"
+    },
+    "SearchListItem": {
+      "additionalProperties": false,
+      "description": "Searchable list item for [`Node::SearchableList`].",
+      "properties": {
+        "disabled": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextTone"
+            }
+          ],
+          "default": "default"
+        },
+        "trailing": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "type": "object"
+    },
+    "SplitDirection": {
+      "description": "Split orientation for [`Node::Split`].",
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "type": "string"
+    },
+    "StateNoticeKind": {
+      "description": "Kind of state surface rendered by [`Node::StateNotice`].",
+      "enum": [
+        "empty",
+        "loading",
+        "error"
+      ],
+      "type": "string"
+    },
+    "StateScope": {
+      "description": "Persistence and sharing scope for serializable plugin view state.",
+      "enum": [
+        "instance",
+        "binary",
+        "project",
+        "sharedSession",
+        "global"
+      ],
+      "type": "string"
+    },
+    "SyntaxLanguage": {
+      "description": "Syntax highlighting language for [`Node::CodeView`], [`Node::StyledText`], [`TextSpan`], and [`Node::ListRow`].",
+      "enum": [
+        "plain",
+        "cSharp",
+        "cpp",
+        "c",
+        "rust"
+      ],
+      "type": "string"
+    },
+    "TabItem": {
+      "additionalProperties": false,
+      "description": "One tab pane inside [`Node::Tabs`].",
+      "properties": {
+        "content": {
+          "$ref": "#/definitions/Node"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "description": "One inline styled span inside [`Node::RichText`].",
+      "properties": {
+        "language": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SyntaxLanguage"
+            }
+          ],
+          "default": "plain"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextTone"
+            }
+          ],
+          "default": "default"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "TextTone": {
+      "description": "Semantic text accent tone for [`Node::Table`] rows and individual cells.",
+      "enum": [
+        "default",
+        "bright",
+        "muted",
+        "faint",
+        "accent",
+        "success",
+        "warning",
+        "danger",
+        "info",
+        "cyan",
+        "mauve",
+        "register",
+        "symbol",
+        "immediate",
+        "warmMid"
+      ],
+      "type": "string"
+    },
+    "TranscriptRole": {
+      "description": "Author role for [`Node::TranscriptBlock`].",
+      "enum": [
+        "user",
+        "assistant",
+        "tool",
+        "system"
+      ],
+      "type": "string"
+    },
+    "TreeNodeItem": {
+      "additionalProperties": false,
+      "description": "Tree node entry for [`Node::Tree`].",
+      "properties": {
+        "badge": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "depth": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "hasChildren": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tone": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextTone"
+            }
+          ],
+          "default": "default"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "type": "object"
+    },
+    "VirtualColumnSpec": {
+      "additionalProperties": false,
+      "description": "Column descriptor for [`VirtualTableSpec`] supporting persistent widths, pinning, alignment, and visibility.",
+      "properties": {
+        "alignRight": {
+          "default": false,
+          "type": "boolean"
+        },
+        "hidden": {
+          "default": false,
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "pinned": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sortable": {
+          "default": false,
+          "type": "boolean"
+        },
+        "width": {
+          "default": 120.0,
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "VirtualTableSpec": {
+      "additionalProperties": false,
+      "description": "Full specification for [`Node::VirtualTable`] with range requests, multi-selection, and states.",
+      "properties": {
+        "cellTones": {
+          "items": {
+            "items": {
+              "$ref": "#/definitions/TextTone"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/definitions/VirtualColumnSpec"
+          },
+          "type": "array"
+        },
+        "contextMenu": {
+          "items": {
+            "$ref": "#/definitions/ContextMenuItem"
+          },
+          "type": "array"
+        },
+        "doubleClickAction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "emptyText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loading": {
+          "type": "boolean"
+        },
+        "maxHeight": {
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "multiSelect": {
+          "type": "boolean"
+        },
+        "rangeAction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rowDepths": {
+          "items": {
+            "format": "uint",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "rowKeys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rowTones": {
+          "items": {
+            "$ref": "#/definitions/TextTone"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "selectAction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selectedKeys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sortAction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sortAscending": {
+          "type": "boolean"
+        },
+        "sortColumn": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tableId": {
+          "type": "string"
+        },
+        "totalRows": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "windowOffset": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "tableId"
+      ],
+      "type": "object"
+    },
+    "Widget": {
+      "additionalProperties": false,
+      "properties": {
+        "a11yName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "$ref": "#/definitions/Node"
+        },
+        "flush": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "instanceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "default": "right",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "id",
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "analysisOutput": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AnalysisOutputResponse"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "archResult": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ArchCallResponse"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/PluginErrorInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hostCommands": {
+      "items": {
+        "$ref": "#/definitions/HostCommand"
+      },
+      "type": "array"
+    },
+    "mcpResult": true,
+    "progress": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RequestProgress"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "refreshIntervalMs": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "requestId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revision": {
+      "format": "uint64",
+      "minimum": 0.0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rowPatches": {
+      "items": {
+        "$ref": "#/definitions/RowPatch"
+      },
+      "type": "array"
+    },
+    "scopedState": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ScopedViewState"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sharedSessionState": true,
+    "state": {
+      "default": null
+    },
+    "subscriptions": {
+      "items": {
+        "$ref": "#/definitions/HostSubscription"
+      },
+      "type": "array"
+    },
+    "widgets": {
+      "items": {
+        "$ref": "#/definitions/Widget"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "widgets"
+  ],
+  "title": "Output",
+  "type": "object"
+}

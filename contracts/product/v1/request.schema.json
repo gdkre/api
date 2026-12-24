@@ -1,0 +1,467 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "Direction": {
+      "enum": [
+        "to",
+        "from"
+      ],
+      "type": "string"
+    },
+    "Operation": {
+      "description": "Deliberately closed: no command names, URLs, local paths or arbitrary RPC.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "info"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "functions"
+              ],
+              "type": "string"
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "command",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "instructions"
+              ],
+              "type": "string"
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "references"
+              ],
+              "type": "string"
+            },
+            "direction": {
+              "$ref": "#/definitions/Direction"
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "direction",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "controlFlow"
+              ],
+              "type": "string"
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "data"
+              ],
+              "type": "string"
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "command",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "readBytes"
+              ],
+              "type": "string"
+            },
+            "length": {
+              "format": "uint",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "offset": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "command",
+            "length",
+            "offset"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "renameFunction"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "renameGlobal"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "renameLocal"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "symbolId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "name",
+            "symbolId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "setSignature"
+              ],
+              "type": "string"
+            },
+            "signature": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "signature"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "analyze"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "disassemble"
+              ],
+              "type": "string"
+            },
+            "page": {
+              "$ref": "#/definitions/Page"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "decompile"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "command": {
+              "enum": [
+                "ai"
+              ],
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "command",
+            "prompt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "pluginDataList"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "pluginDataRead"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "command",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "pluginDataWrite"
+              ],
+              "type": "string"
+            },
+            "content_base64": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "command",
+            "content_base64",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "enum": [
+                "pluginDataDelete"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "command",
+            "path"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "offset": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "limit",
+        "offset"
+      ],
+      "type": "object"
+    }
+  },
+  "properties": {
+    "apiVersion": {
+      "format": "uint32",
+      "minimum": 0.0,
+      "type": "integer"
+    },
+    "binaryId": {
+      "type": "string"
+    },
+    "operation": {
+      "$ref": "#/definitions/Operation"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "binaryId",
+    "operation"
+  ],
+  "title": "Request",
+  "type": "object"
+}

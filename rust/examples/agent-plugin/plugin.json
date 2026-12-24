@@ -1,0 +1,20 @@
+{
+  "apiVersion": 1,
+  "id": "example.agent-plugin",
+  "name": "Example Agent Plugin",
+  "version": "0.1.0",
+  "kind": "agent",
+  "runtime": "declarative",
+  "publisher": "Example",
+  "description": "Reference AI agent plugin bundling a /triage skill, reverse-engineering rules, and an MCP config template.",
+  "skills": ["skills"],
+  "rules": ["rules"],
+  "mcpServers": "mcp_config.json",
+  "suggestedPrompts": [
+    "/triage summarize imports, sections, and notable strings",
+    "/triage identify candidate entrypoints and crypto routines"
+  ],
+  "keywords": ["agent", "triage", "skills", "rules", "mcp"],
+  "homepage": "https://docs.gdk.re/plugins/agent-plugins",
+  "repository": "https://github.com/gdkre/api"
+}

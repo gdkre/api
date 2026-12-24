@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "example.view-extension.triage-layout",
+  "name": "Focused Triage Layout",
+  "description": "Distributable workspace layout preset pairing the Alt Navigator, Dissector, Inspector, and Agents panel.",
+  "density": "compact",
+  "theme": "default",
+  "dock": {
+    "left": {
+      "width": 280,
+      "activeTab": "example.view-extension:ext-navigator",
+      "fallbackTab": "navigator.symbols"
+    },
+    "center": {
+      "activeMode": "disassembly",
+      "showGraphMinimap": true
+    },
+    "right": {
+      "width": 320,
+      "sections": [
+        "dissector.inspector",
+        "example.view-extension:triage-inspector-section"
+      ]
+    },
+    "bottom": {
+      "height": 200,
+      "collapsed": false,
+      "activeTab": "agents"
+    }
+  }
+}

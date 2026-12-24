@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Error": {
+      "enum": [
+        "license_required",
+        "io",
+        "invalid_binary",
+        "analysis_required",
+        "function_unavailable",
+        "function_ambiguous",
+        "permission_denied",
+        "invalid_request",
+        "binary_unavailable",
+        "backend_unavailable",
+        "cloud_unavailable",
+        "limit_exceeded",
+        "unsupported",
+        "supervisor_unavailable"
+      ],
+      "type": "string"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "Ok": true
+      },
+      "required": [
+        "Ok"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "Err": {
+          "$ref": "#/definitions/Error"
+        }
+      },
+      "required": [
+        "Err"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Result_of_AnyValue_or_Error"
+}

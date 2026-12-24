@@ -1,0 +1,319 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Architecture": {
+      "description": "CPU architecture reported by a debugger engine or active target.",
+      "oneOf": [
+        {
+          "enum": [
+            "x86",
+            "x86_64",
+            "arm32",
+            "arm64",
+            "riscV32",
+            "riscV64",
+            "mips32",
+            "mips64",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "other": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "other"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "EngineCapabilities": {
+      "description": "Capability matrix advertised by a [`super::DebugEngine`].",
+      "properties": {
+        "asyncBreak": {
+          "default": false,
+          "type": "boolean"
+        },
+        "breakOnAttach": {
+          "default": false,
+          "type": "boolean"
+        },
+        "conditionalBreakpoints": {
+          "default": false,
+          "type": "boolean"
+        },
+        "disassemble": {
+          "default": false,
+          "type": "boolean"
+        },
+        "dumpFile": {
+          "default": false,
+          "type": "boolean"
+        },
+        "eventFilters": {
+          "default": false,
+          "type": "boolean"
+        },
+        "eventStream": {
+          "default": false,
+          "type": "boolean"
+        },
+        "exceptionHandling": {
+          "default": false,
+          "type": "boolean"
+        },
+        "expressionEval": {
+          "default": false,
+          "type": "boolean"
+        },
+        "extensions": {
+          "description": "Optional engine-specific extension capability identifiers (for example `\"windbg.kdnet\"`, `\"windbg.serial\"`, `\"hypervisor.ept\"`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hardwareBreakpoints": {
+          "default": false,
+          "type": "boolean"
+        },
+        "kernel": {
+          "default": false,
+          "type": "boolean"
+        },
+        "launchProcess": {
+          "default": false,
+          "type": "boolean"
+        },
+        "localProcess": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maxHardwareBreakpoints": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "memoryAllocate": {
+          "default": false,
+          "type": "boolean"
+        },
+        "memoryProtect": {
+          "default": false,
+          "type": "boolean"
+        },
+        "memoryRegions": {
+          "default": false,
+          "type": "boolean"
+        },
+        "modules": {
+          "default": false,
+          "type": "boolean"
+        },
+        "nonInvasiveAttach": {
+          "default": false,
+          "type": "boolean"
+        },
+        "physicalMemory": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rawCommand": {
+          "default": false,
+          "type": "boolean"
+        },
+        "readMemory": {
+          "default": false,
+          "type": "boolean"
+        },
+        "readRegisters": {
+          "default": false,
+          "type": "boolean"
+        },
+        "remoteProcess": {
+          "default": false,
+          "type": "boolean"
+        },
+        "reverseExecution": {
+          "default": false,
+          "type": "boolean"
+        },
+        "softwareBreakpoints": {
+          "default": false,
+          "type": "boolean"
+        },
+        "stackTrace": {
+          "default": false,
+          "type": "boolean"
+        },
+        "stepInto": {
+          "default": false,
+          "type": "boolean"
+        },
+        "stepOut": {
+          "default": false,
+          "type": "boolean"
+        },
+        "stepOver": {
+          "default": false,
+          "type": "boolean"
+        },
+        "suspendResumeThread": {
+          "default": false,
+          "type": "boolean"
+        },
+        "symbols": {
+          "default": false,
+          "type": "boolean"
+        },
+        "threads": {
+          "default": false,
+          "type": "boolean"
+        },
+        "watchpoints": {
+          "default": false,
+          "type": "boolean"
+        },
+        "writeMemory": {
+          "default": false,
+          "type": "boolean"
+        },
+        "writeRegisters": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "TargetPlatform": {
+      "description": "Target operating system or execution environment supported by a debugger engine.",
+      "oneOf": [
+        {
+          "enum": [
+            "windows",
+            "linux",
+            "macOs",
+            "freeBsd",
+            "android",
+            "ios",
+            "bareMetal",
+            "any"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "other": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "other"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "Static identity and capability metadata reported by a [`super::DebugEngine`].",
+  "properties": {
+    "architectures": {
+      "default": [],
+      "items": {
+        "$ref": "#/definitions/Architecture"
+      },
+      "type": "array"
+    },
+    "author": {
+      "type": "string"
+    },
+    "capabilities": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/EngineCapabilities"
+        }
+      ],
+      "default": {
+        "asyncBreak": false,
+        "breakOnAttach": false,
+        "conditionalBreakpoints": false,
+        "disassemble": false,
+        "dumpFile": false,
+        "eventFilters": false,
+        "eventStream": false,
+        "exceptionHandling": false,
+        "expressionEval": false,
+        "hardwareBreakpoints": false,
+        "kernel": false,
+        "launchProcess": false,
+        "localProcess": false,
+        "maxHardwareBreakpoints": 0,
+        "memoryAllocate": false,
+        "memoryProtect": false,
+        "memoryRegions": false,
+        "modules": false,
+        "nonInvasiveAttach": false,
+        "physicalMemory": false,
+        "rawCommand": false,
+        "readMemory": false,
+        "readRegisters": false,
+        "remoteProcess": false,
+        "reverseExecution": false,
+        "softwareBreakpoints": false,
+        "stackTrace": false,
+        "stepInto": false,
+        "stepOut": false,
+        "stepOver": false,
+        "suspendResumeThread": false,
+        "symbols": false,
+        "threads": false,
+        "watchpoints": false,
+        "writeMemory": false,
+        "writeRegisters": false
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "id": {
+      "description": "Stable unique engine identifier (for example `\"windbg\"`, `\"gdb\"`, `\"lldb\"`).",
+      "type": "string"
+    },
+    "name": {
+      "description": "Human-readable display name.",
+      "type": "string"
+    },
+    "platforms": {
+      "default": [],
+      "items": {
+        "$ref": "#/definitions/TargetPlatform"
+      },
+      "type": "array"
+    },
+    "pluginId": {
+      "description": "Optional GDK plugin ID that registered this engine.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "description": "Semantic version of the debugger engine plugin.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "version"
+  ],
+  "title": "EngineMetadata",
+  "type": "object"
+}

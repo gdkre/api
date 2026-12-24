@@ -1,0 +1,1044 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BreakpointKind": {
+      "description": "Breakpoint or hardware watchpoint trigger kind.",
+      "enum": [
+        "software",
+        "hardwareExecute",
+        "hardwareWrite",
+        "hardwareReadWrite",
+        "hardwareIo",
+        "memoryGuard"
+      ],
+      "type": "string"
+    },
+    "BreakpointSpec": {
+      "description": "Specification for installing a breakpoint or watchpoint.",
+      "properties": {
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "default": true,
+          "type": "boolean"
+        },
+        "hitCountTarget": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BreakpointKind"
+            }
+          ],
+          "default": "software"
+        },
+        "size": {
+          "default": 1,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "symbol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "temporary": {
+          "default": false,
+          "type": "boolean"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ContinueOptions": {
+      "description": "Options controlling how execution resumes.",
+      "properties": {
+        "passException": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "EventFilterAction": {
+      "description": "Action taken by a debugger engine when a filtered event or exception occurs.",
+      "enum": [
+        "break",
+        "secondChanceBreak",
+        "output",
+        "ignore"
+      ],
+      "type": "string"
+    },
+    "EventFilterHandling": {
+      "description": "Exception handling disposition for an event filter.",
+      "enum": [
+        "default",
+        "handled",
+        "notHandled"
+      ],
+      "type": "string"
+    },
+    "EventFilterSpec": {
+      "description": "Exception or target event filter specification (for example WinDbg `sxe`/`sxd`/`sxi` rules).",
+      "properties": {
+        "action": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EventFilterAction"
+            }
+          ],
+          "default": "break"
+        },
+        "argument": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exceptionCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handling": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/EventFilterHandling"
+            }
+          ],
+          "default": "default"
+        },
+        "id": {
+          "description": "Engine-defined filter key (for example `\"av\"`, `\"ld\"`, `\"ct\"`, or `\"0xc0000005\"`).",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "MemoryAddressSpace": {
+      "description": "Address space targeted by a memory read or write operation.",
+      "enum": [
+        "virtual",
+        "physical"
+      ],
+      "type": "string"
+    },
+    "MemoryProtection": {
+      "description": "Cross-platform page protection flags.",
+      "properties": {
+        "copyOnWrite": {
+          "default": false,
+          "type": "boolean"
+        },
+        "execute": {
+          "type": "boolean"
+        },
+        "guard": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rawFlags": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "write": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "execute",
+        "read",
+        "write"
+      ],
+      "type": "object"
+    },
+    "RegisterCategory": {
+      "description": "Logical register grouping across CPU architectures.",
+      "enum": [
+        "general",
+        "flags",
+        "segment",
+        "float",
+        "vector",
+        "debug",
+        "control",
+        "system",
+        "other"
+      ],
+      "type": "string"
+    },
+    "RegisterWrite": {
+      "description": "Request to modify a register value.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "rawBytes": {
+          "type": "string"
+        },
+        "valueU64": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "StepKind": {
+      "description": "Stepping granularity for execution control.",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "into"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "over"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "out"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "singleInstruction"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "untilAddress"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "description": "Wire-serializable session command dispatched across FFI, IPC, or JSON RPC.",
+  "oneOf": [
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "state"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "detach"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "terminate"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "breakExecution"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "continueExecution"
+          ],
+          "type": "string"
+        },
+        "options": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContinueOptions"
+            }
+          ],
+          "default": {}
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/StepKind"
+        },
+        "op": {
+          "enum": [
+            "step"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "waitEvent"
+          ],
+          "type": "string"
+        },
+        "timeoutMs": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "maxEvents": {
+          "default": 64,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "op": {
+          "enum": [
+            "pollEvents"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "execute"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "expression": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "evaluateExpression"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "expression",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "categories": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/RegisterCategory"
+          },
+          "type": "array"
+        },
+        "op": {
+          "enum": [
+            "readRegisters"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "writeRegister"
+          ],
+          "type": "string"
+        },
+        "register": {
+          "$ref": "#/definitions/RegisterWrite"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "register"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "addressSpace": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MemoryAddressSpace"
+            }
+          ],
+          "default": "virtual"
+        },
+        "op": {
+          "enum": [
+            "readMemory"
+          ],
+          "type": "string"
+        },
+        "size": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "op",
+        "size"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "addressSpace": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MemoryAddressSpace"
+            }
+          ],
+          "default": "virtual"
+        },
+        "bytes": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "writeMemory"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "bytes",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "memoryRegions"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "protectMemory"
+          ],
+          "type": "string"
+        },
+        "protection": {
+          "$ref": "#/definitions/MemoryProtection"
+        },
+        "size": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "op",
+        "protection",
+        "size"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "allocateMemory"
+          ],
+          "type": "string"
+        },
+        "preferredAddress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "protection": {
+          "$ref": "#/definitions/MemoryProtection"
+        },
+        "size": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "protection",
+        "size"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "freeMemory"
+          ],
+          "type": "string"
+        },
+        "size": {
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "address",
+        "op",
+        "size"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "listThreads"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "selectThread"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "threadId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "suspendThread"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "threadId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "resumeThread"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "threadId"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "maxFrames": {
+          "default": 64,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "op": {
+          "enum": [
+            "stackTrace"
+          ],
+          "type": "string"
+        },
+        "threadId": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "listModules"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "expression": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "resolveSymbol"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "expression",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "symbolAt"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "count": {
+          "default": 32,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "op": {
+          "enum": [
+            "disassemble"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "addBreakpoint"
+          ],
+          "type": "string"
+        },
+        "spec": {
+          "$ref": "#/definitions/BreakpointSpec"
+        }
+      },
+      "required": [
+        "op",
+        "spec"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "id": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "op": {
+          "enum": [
+            "removeBreakpoint"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "op": {
+          "enum": [
+            "setBreakpointEnabled"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "enabled",
+        "id",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "listBreakpoints"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "op": {
+          "enum": [
+            "listEventFilters"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "filter": {
+          "$ref": "#/definitions/EventFilterSpec"
+        },
+        "op": {
+          "enum": [
+            "setEventFilter"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "filter",
+        "op"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "customRequest"
+          ],
+          "type": "string"
+        },
+        "params": {
+          "default": null
+        }
+      },
+      "required": [
+        "method",
+        "op"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "DebugCommand"
+}

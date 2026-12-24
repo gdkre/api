@@ -1,0 +1,10 @@
+[
+  {
+    "category": "triage",
+    "label": "tag interesting",
+    "description": "Tag the current address as interesting in the View Extension inspector.",
+    "action": "tag_interesting",
+    "widget": "ext-navigator",
+    "default": { "ctrl": true, "alt": true, "shift": false, "key": "i" }
+  }
+]

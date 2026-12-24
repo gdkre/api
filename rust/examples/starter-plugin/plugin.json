@@ -1,0 +1,60 @@
+{
+  "apiVersion": 1,
+  "uiSchema": { "min": 1, "max": 2 },
+  "id": "example.starter",
+  "name": "Starter Plugin",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "example_starter_plugin.dll",
+  "publisher": "Example",
+  "description": "Standalone GDK plugin starter using only public gdk-plugin-api contracts.",
+  "icon": "puzzle",
+  "tabs": [
+    {
+      "id": "main",
+      "label": "Starter",
+      "icon": "puzzle"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "starter-menu",
+      "label": "Starter Plugin",
+      "children": [
+        { "id": "open-starter", "label": "Open Tab", "tab": "main" },
+        { "id": "ping-starter", "label": "Increment Counter", "action": "increment", "tab": "main" }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "increment",
+      "label": "Starter: Increment Counter",
+      "category": "Starter",
+      "defaultShortcut": "ctrl+alt+s",
+      "keywords": ["starter", "ping", "counter"],
+      "action": "increment"
+    }
+  ],
+  "settingsSchema": [
+    {
+      "key": "greeting",
+      "section": "general",
+      "label": "Greeting Prefix",
+      "description": "Prefix shown next to the active binary name.",
+      "kind": { "type": "text", "maxLen": 64, "placeholder": "Hello" },
+      "default": "Hello",
+      "maxScope": "project"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "starter-tab",
+      "label": "Starter",
+      "point": "navRail",
+      "placement": { "op": "attach" },
+      "icon": "puzzle",
+      "widgetId": "main"
+    }
+  ]
+}

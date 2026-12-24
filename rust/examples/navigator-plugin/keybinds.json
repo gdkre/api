@@ -1,0 +1,18 @@
+[
+  {
+    "category": "navigator",
+    "label": "toggle detail window",
+    "description": "Open or close the independent Navigator detail window.",
+    "action": "toggle_window",
+    "widget": "navigator-main",
+    "default": { "ctrl": true, "alt": true, "shift": false, "key": "w" }
+  },
+  {
+    "category": "navigator",
+    "label": "toggle bookmark",
+    "description": "Bookmark or unbookmark the selected symbol.",
+    "action": "toggle_bookmark",
+    "widget": "navigator-main",
+    "default": { "ctrl": true, "alt": true, "shift": false, "key": "b" }
+  }
+]

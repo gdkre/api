@@ -1,0 +1,38 @@
+{
+  "apiVersion": 1,
+  "uiSchema": { "min": 1, "max": 2 },
+  "id": "example.component-gallery",
+  "name": "Component Gallery",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "example_component_gallery.dll",
+  "publisher": "Example",
+  "description": "Searchable gallery rendering every public widget in gdk_plugin_api::widgets across densities and themes.",
+  "icon": "sliders",
+  "tabs": [
+    {
+      "id": "gallery",
+      "label": "Gallery",
+      "icon": "sliders"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "gallery-menu",
+      "label": "Component Gallery",
+      "children": [
+        { "id": "open-gallery", "label": "Open Gallery", "tab": "gallery" }
+      ]
+    }
+  ],
+  "contributions": [
+    {
+      "id": "gallery-tab",
+      "label": "Component Gallery",
+      "point": "navRail",
+      "placement": { "op": "attach" },
+      "icon": "sliders",
+      "widgetId": "gallery"
+    }
+  ]
+}

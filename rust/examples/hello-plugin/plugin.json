@@ -1,0 +1,28 @@
+{
+  "apiVersion": 1,
+  "id": "example.hello-plugin",
+  "name": "Hello Plugin",
+  "version": "0.1.0",
+  "runtime": "native",
+  "entry": "gdk_hello_plugin.dll",
+  "publisher": "Example",
+  "description": "Minimal native GDK plugin demonstrating a sidebar tab, Plugins menubar submenu, and declarative GPUI widgets.",
+  "icon": "bug",
+  "tabs": [
+    {
+      "id": "main",
+      "label": "Hello Plugin",
+      "icon": "bug"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "hello-root",
+      "label": "Hello Plugin",
+      "children": [
+        { "id": "open-tab", "label": "Open Tab", "tab": "main" },
+        { "id": "greet-now", "label": "Say Hello", "action": "greet", "tab": "main" }
+      ]
+    }
+  ]
+}

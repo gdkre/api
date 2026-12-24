@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  license-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses
+          arguments: --config deny.toml --manifest-path rust/Cargo.toml
+
+  sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust -> target
+          key: api-sdk-${{ matrix.os }}
+      - run: cargo check --locked --manifest-path rust/Cargo.toml
+      - run: cargo check --locked --manifest-path rust/Cargo.toml --no-default-features
+      - run: cargo check --locked --manifest-path rust/Cargo.toml -p gdk-plugin-api --no-default-features
+      - run: cargo test --locked --manifest-path rust/Cargo.toml --lib
+      - run: cargo test --locked --manifest-path rust/Cargo.toml --no-default-features --features cloud
+      - run: cargo test --locked --manifest-path rust/Cargo.toml -p gdk-plugin-api
+      - run: cargo check --locked --manifest-path rust/Cargo.toml --no-default-features --features cloud --example app
+      - run: cargo clippy --locked --manifest-path rust/Cargo.toml --features native,cloud --all-targets -- -D warnings
+      - run: cargo clippy --locked --manifest-path rust/Cargo.toml -p gdk-plugin-api --all-targets -- -D warnings
+      - name: Check rustdoc
+        shell: bash
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --manifest-path rust/Cargo.toml --no-deps --features native,cloud --workspace
+      - name: Test standalone example crates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dir in starter-plugin component-gallery navigator-plugin custom-lang-plugin view-extension; do
+            cargo test --locked --manifest-path "rust/examples/$dir/Cargo.toml"
+          done
+      - name: Validate example plugin manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for manifest in \
+            rust/examples/agent-plugin/plugin.json \
+            rust/examples/component-gallery/plugin.json \
+            rust/examples/custom-lang-plugin/plugin.json \
+            rust/examples/hello-plugin/plugin.json \
+            rust/examples/navigator-plugin/plugin.json \
+            rust/examples/starter-plugin/plugin.json \
+            rust/examples/view-extension/plugin.json
+          do
+            cargo run --locked --manifest-path rust/Cargo.toml -p gdk-plugin-api --example plugin_check -- validate "$manifest"
+          done

@@ -1,0 +1,17 @@
+# Rust & Node build outputs
+**/target/
+node_modules/
+
+# Temporary workspace files
+/tmp/*
+!/tmp/.gitkeep
+
+# Debug / IDE / OS files
+*.pdb
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+.working*
