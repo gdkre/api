@@ -1144,6 +1144,17 @@ impl HostDiff {
         )
     }
 
+    /// Align struct field displacement accesses across matched method pairs and query
+    /// incoming direct caller counts on target methods.
+    pub fn align_method_field_accesses(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.align_method_field_accesses",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.align_method_field_accesses(request),
+        )
+    }
+
     /// Run the multi-engine function recovery pipeline and apply auto-accepted matches.
     pub fn recover_and_apply(&self, request: &Value) -> Result<Value> {
         self.call_or_fallback(

@@ -208,6 +208,15 @@ impl DiffClient {
         serde_json::from_value(val).map_err(|_| crate::Error::BackendUnavailable)
     }
 
+    /// Align struct field memory displacement accesses across matched method pairs and query
+    /// incoming direct caller counts on target methods.
+    pub fn align_method_field_accesses(
+        &self,
+        request: &serde_json::Value,
+    ) -> crate::Result<serde_json::Value> {
+        self.call_json("diff.align_method_field_accesses", request)
+    }
+
     /// List tracked binary lineages and immutable version snapshots in the active or specified project.
     pub fn list_versions(
         &self,
