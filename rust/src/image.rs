@@ -713,6 +713,11 @@ impl Engine {
     pub fn managed(&self) -> crate::managed::ManagedClient {
         crate::managed::ManagedClient::new(self.vtable)
     }
+
+    /// Access full binary diffing, version snapshot history, and multi-engine function recovery.
+    pub fn diff(&self) -> crate::bindiff::DiffClient {
+        crate::bindiff::DiffClient::new(self.vtable)
+    }
 }
 
 /// A locally initialized GDK backend session, usable in a native plugin or executable.
@@ -764,6 +769,11 @@ impl Session {
     /// Access managed (.NET / CLR) metadata analysis sessions.
     pub fn managed(&self) -> crate::managed::ManagedClient {
         self.engine.managed()
+    }
+
+    /// Access full binary diffing, version snapshot history, and multi-engine function recovery.
+    pub fn diff(&self) -> crate::bindiff::DiffClient {
+        self.engine.diff()
     }
 }
 

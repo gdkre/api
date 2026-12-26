@@ -62,8 +62,10 @@ pub use agent::{
 };
 pub use bindiff::{
     BinaryDiffOptions, BinaryDiffReport, CfgBlockDiffItem, CfgBlockDiffStatus, DiffCfgEdgeKind,
-    DiffStatus, FunctionCfgDiff, FunctionDiffMatch,
+    DiffStatus, FunctionCfgDiff, FunctionDiffMatch, PluginRecoveryAnchor, RecoveredNameEntry,
 };
+#[cfg(any(feature = "native", feature = "link-time"))]
+pub use bindiff::DiffClient;
 pub use config::{EngineConfig, StorageMode};
 pub use disassembly::Instruction;
 pub use ffi::{

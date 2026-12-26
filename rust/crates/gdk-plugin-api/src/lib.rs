@@ -19,7 +19,7 @@ pub mod tooling;
 pub mod ui;
 pub mod widgets;
 
-pub use host::HostServices;
+pub use host::{HostDiff, HostServices};
 
 /// Alias for [`manifest`].
 pub use manifest as plugin;
@@ -27,27 +27,29 @@ pub use manifest as plugin;
 // Re-export core engine types from `gdk-api` so plugin authors only add `gdk-plugin-api`.
 pub use gdk_api::{
     API_VERSION, ApplySymbolsOptions, ApplySymbolsReport, AssemblySource, AttachMode,
-    AttachedProcess, BinaryAttachment, Caller, CancellationHandle, Capability, CilInstruction,
-    Client, CommentPlacement, Direction, DisassemblyInstruction, DisassemblySlice, Error,
-    ExternalAccessSpecifier, ExternalAllocatorHint, ExternalBaseClass, ExternalClassMetadata,
-    ExternalComment, ExternalFunctionParam, ExternalFunctionSymbol, ExternalGlobalKind,
-    ExternalGlobalSymbol, ExternalStructDef, ExternalStructField, ExternalSymbolBatch,
-    ExternalVtableMetadata, ExternalVtableSlot, Function, Instruction, MAX_MESSAGE_BYTES, MAX_PAGE,
-    ManagedAssemblyInfo, ManagedBinaryInfo, ManagedMember, ManagedPage, ManagedSession,
-    ManagedTypeDetail, MemoryMatch, MemoryRegion,
-    MemoryScanOptions, ModuleInfo, ModuleSectionInfo, Operation, Page, PluginDataEntry,
-    PointerChainHop, PointerChainHopResult, PointerChainVerification, PointerInfo, ProcessDetails,
-    ProcessDiagnostic, ProcessFailureKind, ProcessInfo, ProjectSummary, Result,
-    RevertSymbolsReport, RuntimeCapabilities, StaleAttachment, WorkspaceBinary,
-    WorkspaceDecompilation, WorkspaceSectionInfo, ffi, managed, runtime, symbols, workspace,
+    AttachedProcess, BinaryAttachment, BinaryDiffOptions, BinaryDiffReport, Caller,
+    CancellationHandle, Capability, CfgBlockDiffItem, CfgBlockDiffStatus, CilInstruction, Client,
+    CommentPlacement, DiffCfgEdgeKind, DiffStatus, Direction, DisassemblyInstruction,
+    DisassemblySlice, Error, ExternalAccessSpecifier, ExternalAllocatorHint, ExternalBaseClass,
+    ExternalClassMetadata, ExternalComment, ExternalFunctionParam, ExternalFunctionSymbol,
+    ExternalGlobalKind, ExternalGlobalSymbol, ExternalStructDef, ExternalStructField,
+    ExternalSymbolBatch, ExternalVtableMetadata, ExternalVtableSlot, Function, FunctionCfgDiff,
+    FunctionDiffMatch, Instruction, MAX_MESSAGE_BYTES, MAX_PAGE, ManagedAssemblyInfo,
+    ManagedBinaryInfo, ManagedMember, ManagedPage, ManagedSession, ManagedTypeDetail, MemoryMatch,
+    MemoryRegion, MemoryScanOptions, ModuleInfo, ModuleSectionInfo, Operation, Page,
+    PluginDataEntry, PluginRecoveryAnchor, PointerChainHop, PointerChainHopResult,
+    PointerChainVerification, PointerInfo, ProcessDetails, ProcessDiagnostic, ProcessFailureKind,
+    ProcessInfo, ProjectSummary, RecoveredNameEntry, Result, RevertSymbolsReport,
+    RuntimeCapabilities, StaleAttachment, WorkspaceBinary, WorkspaceDecompilation,
+    WorkspaceSectionInfo, bindiff, ffi, managed, runtime, symbols, workspace,
 };
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub use gdk_api::{
     AnalysisOptions, Architecture, CfgBlock, CfgEdge, CfgEdgeKind, CodeLineRef, CodeTokenRef,
     CppXrefKind, CppXrefRef, DataFindingKind, DataFindingRef, DataFindings, Decompilation,
-    DecompileOptions, Disassembly, Engine, FunctionRef, Functions, ILTier, Image, ImageSummary,
-    InstructionRef, LicenseInfo, ManagedClient, RuntimeClient, SectionRef, Sections, Session,
-    SymbolsClient, WorkspaceClient, Xref, XrefDirection, XrefKind, Xrefs,
+    DecompileOptions, DiffClient, Disassembly, Engine, FunctionRef, Functions, ILTier, Image,
+    ImageSummary, InstructionRef, LicenseInfo, ManagedClient, RuntimeClient, SectionRef, Sections,
+    Session, SymbolsClient, WorkspaceClient, Xref, XrefDirection, XrefKind, Xrefs,
 };
 
 #[cfg(test)]

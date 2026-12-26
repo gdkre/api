@@ -1071,6 +1071,11 @@ unsafe extern "C" {
         has_secondary: bool,
         out_buffer: *mut *mut GdkBuffer,
     ) -> Status;
+    pub fn gdk_diff_call(
+        method: Bytes,
+        args_json: Bytes,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
     pub fn gdk_image_signatures_op(
         image: *const GdkImage,
         request_json: Bytes,

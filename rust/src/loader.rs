@@ -352,6 +352,9 @@ pub(crate) struct BackendVTable {
     pub(crate) managed_call: Option<
         unsafe extern "C" fn(ffi::Bytes, ffi::Bytes, *mut *mut ffi::GdkBuffer) -> ffi::Status,
     >,
+    pub(crate) diff_call: Option<
+        unsafe extern "C" fn(ffi::Bytes, ffi::Bytes, *mut *mut ffi::GdkBuffer) -> ffi::Status,
+    >,
     pub(crate) image_patch_call: Option<
         unsafe extern "C" fn(
             *mut ffi::GdkImage,
@@ -905,6 +908,7 @@ fn link_time_vtable() -> Result<BackendVTable> {
         workspace_revert_external_symbols: Some(ffi::gdk_workspace_revert_external_symbols),
         workspace_call: Some(ffi::gdk_workspace_call),
         managed_call: Some(ffi::gdk_managed_call),
+        diff_call: Some(ffi::gdk_diff_call),
         image_patch_call: Some(ffi::gdk_image_patch_call),
         image_analyze_raw: Some(ffi::gdk_image_analyze_raw),
         image_rebase: Some(ffi::gdk_image_rebase),
@@ -1124,6 +1128,7 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
                 .map(|s| *s),
             workspace_call: library.get(b"gdk_workspace_call\0").ok().map(|s| *s),
             managed_call: library.get(b"gdk_managed_call\0").ok().map(|s| *s),
+            diff_call: library.get(b"gdk_diff_call\0").ok().map(|s| *s),
             image_patch_call: library.get(b"gdk_image_patch_call\0").ok().map(|s| *s),
             image_analyze_raw: library.get(b"gdk_image_analyze_raw\0").ok().map(|s| *s),
             image_rebase: library.get(b"gdk_image_rebase\0").ok().map(|s| *s),

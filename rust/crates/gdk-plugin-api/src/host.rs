@@ -171,6 +171,12 @@ impl HostServices {
     pub const fn managed(&self) -> HostManaged {
         HostManaged(*self)
     }
+
+    /// Access full binary diffing, version snapshot history, and multi-engine function recovery.
+    #[must_use]
+    pub const fn diff(&self) -> HostDiff {
+        HostDiff(*self)
+    }
 }
 
 /// Plugin-facing live runtime client backed by [`HostServices`] (with standalone fallback).
@@ -1022,6 +1028,156 @@ impl HostManaged {
             },
         )?;
         Ok(())
+    }
+}
+
+/// Plugin-facing binary diffing, version snapshot history, and multi-engine function
+/// recovery client backed by [`HostServices`] (with standalone fallback).
+#[derive(Clone, Copy, Debug)]
+pub struct HostDiff(HostServices);
+
+impl HostDiff {
+    fn call_or_fallback<T: DeserializeOwned>(
+        &self,
+        method: &str,
+        args: &Value,
+        #[cfg(any(feature = "native", feature = "link-time"))] fallback: impl FnOnce(
+            gdk_api::DiffClient,
+        )
+            -> Result<T>,
+    ) -> Result<T> {
+        if self.0.is_connected() {
+            let value = self.0.call_json(method, args)?;
+            return serde_json::from_value(value).map_err(|_| Error::BackendUnavailable);
+        }
+        #[cfg(any(feature = "native", feature = "link-time"))]
+        {
+            let engine = gdk_api::Engine::load()?;
+            fallback(engine.diff())
+        }
+        #[cfg(not(any(feature = "native", feature = "link-time")))]
+        {
+            let _ = (method, args);
+            Err(Error::BackendUnavailable)
+        }
+    }
+
+    /// Compare two binaries (by workspace binaryId, filename, or filesystem path).
+    pub fn diff_binaries(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.binaries",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.diff_binaries(request),
+        )
+    }
+
+    /// Inspect side-by-side disassembly, CFG, and/or decompiled pseudocode diff for a function pair.
+    pub fn diff_function(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.function",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.diff_function(request),
+        )
+    }
+
+    /// Inspect basic-block CFG diff for a matched function pair across two binaries.
+    pub fn diff_function_cfg(&self, request: &Value) -> Result<gdk_api::FunctionCfgDiff> {
+        self.call_or_fallback(
+            "diff.function_cfg",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.diff_function_cfg(request),
+        )
+    }
+
+    /// List tracked binary lineages and version snapshots in the active or specified project.
+    pub fn list_versions(
+        &self,
+        project_path: Option<&str>,
+        lineage_id: Option<&str>,
+    ) -> Result<Value> {
+        let mut req = serde_json::Map::new();
+        if let Some(p) = project_path {
+            req.insert("projectPath".to_owned(), Value::String(p.to_owned()));
+        }
+        if let Some(l) = lineage_id {
+            req.insert("lineageId".to_owned(), Value::String(l.to_owned()));
+        }
+        let payload = Value::Object(req);
+        self.call_or_fallback(
+            "diff.list_versions",
+            &payload,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.list_versions(project_path, lineage_id),
+        )
+    }
+
+    /// Commit an immutable version snapshot for a binary with annotations and signature packs.
+    pub fn commit_snapshot(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.commit_snapshot",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.commit_snapshot(request),
+        )
+    }
+
+    /// Diff annotations and metadata between two committed version snapshots.
+    pub fn diff_versions(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.diff_versions",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.diff_versions(request),
+        )
+    }
+
+    /// Run the multi-engine function recovery pipeline in read-only dry-run mode.
+    pub fn recover_annotations(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.recover_annotations",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.recover_annotations(request),
+        )
+    }
+
+    /// Run the multi-engine function recovery pipeline and apply auto-accepted matches.
+    pub fn recover_and_apply(&self, request: &Value) -> Result<Value> {
+        self.call_or_fallback(
+            "diff.recover_and_apply",
+            request,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.recover_and_apply(request),
+        )
+    }
+
+    /// Apply reviewed/selected recovered function names, comments, and signatures to a target binary.
+    pub fn apply_recovered_names(
+        &self,
+        target_binary_id: Option<&str>,
+        entries: &[gdk_api::RecoveredNameEntry],
+        project_path: Option<&str>,
+        persist_to_project: bool,
+    ) -> Result<Value> {
+        let mut req = serde_json::json!({
+            "entries": entries,
+            "persistToProject": persist_to_project,
+        });
+        if let Some(tid) = target_binary_id {
+            req["targetBinaryId"] = Value::String(tid.to_owned());
+        }
+        if let Some(p) = project_path {
+            req["projectPath"] = Value::String(p.to_owned());
+        }
+        self.call_or_fallback(
+            "diff.apply_recovered_names",
+            &req,
+            #[cfg(any(feature = "native", feature = "link-time"))]
+            |d| d.apply_recovered_names(target_binary_id, entries, project_path, persist_to_project),
+        )
     }
 }
 
