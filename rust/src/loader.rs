@@ -539,6 +539,7 @@ pub fn engines_dir() -> Option<PathBuf> {
 fn sanitize_engine_version(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty()
+        || trimmed == "."
         || trimmed.contains("..")
         || trimmed.contains('/')
         || trimmed.contains('\\')
@@ -651,6 +652,57 @@ pub fn candidate_paths() -> Vec<PathBuf> {
     paths
 }
 
+fn velopack_engine_dir_in_root(root: &Path, filename: &str) -> Option<PathBuf> {
+    [
+        root.join("current"),
+        root.join("Contents").join("MacOS"),
+        root.join("Contents").join("Frameworks"),
+        root.to_path_buf(),
+    ]
+    .into_iter()
+    .find(|candidate| candidate.join(filename).is_file())
+}
+
+fn default_velopack_roots() -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    #[cfg(target_os = "windows")]
+    {
+        if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA")
+            && !local_app_data.is_empty()
+        {
+            let base = PathBuf::from(local_app_data);
+            roots.push(base.join("GDK"));
+            roots.push(base.join("negative").join("GDK"));
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        roots.push(PathBuf::from("/Applications/GDK.app"));
+        if let Some(home) = std::env::var_os("HOME")
+            && !home.is_empty()
+        {
+            roots.push(PathBuf::from(home).join("Applications").join("GDK.app"));
+        }
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        if let Some(xdg) = std::env::var_os("XDG_DATA_HOME")
+            && !xdg.is_empty()
+        {
+            roots.push(PathBuf::from(xdg).join("GDK"));
+        }
+        if let Some(home) = std::env::var_os("HOME")
+            && !home.is_empty()
+        {
+            let h = PathBuf::from(home);
+            roots.push(h.join(".local").join("share").join("GDK"));
+            roots.push(h.join("Applications").join("GDK"));
+        }
+        roots.push(PathBuf::from("/opt/GDK"));
+    }
+    roots
+}
+
 fn velopack_engine_dir() -> Option<PathBuf> {
     let filename = library_filename();
     if let Some(raw) = std::env::var_os("GDK_VELOPACK_DIR") {
@@ -663,68 +715,12 @@ fn velopack_engine_dir() -> Option<PathBuf> {
         {
             return None;
         }
-        let root = PathBuf::from(trimmed);
-        for candidate in [
-            root.join("current"),
-            root.join("Contents").join("MacOS"),
-            root,
-        ] {
-            if candidate.join(filename).is_file() {
-                return Some(candidate);
-            }
-        }
-        return None;
+        return velopack_engine_dir_in_root(Path::new(trimmed), filename);
     }
 
-    let mut candidates = Vec::new();
-    #[cfg(target_os = "windows")]
-    {
-        if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA")
-            && !local_app_data.is_empty()
-        {
-            let base = PathBuf::from(local_app_data);
-            candidates.push(base.join("GDK").join("current"));
-            candidates.push(base.join("negative").join("GDK").join("current"));
-        }
-    }
-    #[cfg(target_os = "macos")]
-    {
-        candidates.push(PathBuf::from("/Applications/GDK.app/Contents/MacOS"));
-        if let Some(home) = std::env::var_os("HOME")
-            && !home.is_empty()
-        {
-            candidates.push(
-                PathBuf::from(home)
-                    .join("Applications")
-                    .join("GDK.app")
-                    .join("Contents")
-                    .join("MacOS"),
-            );
-        }
-    }
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    {
-        if let Some(xdg) = std::env::var_os("XDG_DATA_HOME")
-            && !xdg.is_empty()
-        {
-            candidates.push(PathBuf::from(xdg).join("GDK").join("current"));
-        }
-        if let Some(home) = std::env::var_os("HOME")
-            && !home.is_empty()
-        {
-            candidates.push(
-                PathBuf::from(home)
-                    .join(".local")
-                    .join("share")
-                    .join("GDK")
-                    .join("current"),
-            );
-        }
-    }
-
-    candidates
+    default_velopack_roots()
         .into_iter()
-        .find(|dir| dir.join(filename).is_file())
+        .find_map(|root| velopack_engine_dir_in_root(&root, filename))
 }
 
 fn gdk_data_dir() -> Option<PathBuf> {
@@ -736,17 +732,21 @@ fn gdk_data_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         std::env::var_os("LOCALAPPDATA")
+            .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .map(|p| p.join("negative").join("gdk"))
     }
     #[cfg(target_os = "macos")]
     {
-        std::env::var_os("HOME").map(PathBuf::from).map(|p| {
-            p.join("Library")
-                .join("Application Support")
-                .join("negative")
-                .join("gdk")
-        })
+        std::env::var_os("HOME")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .map(|p| {
+                p.join("Library")
+                    .join("Application Support")
+                    .join("negative")
+                    .join("gdk")
+            })
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
@@ -756,6 +756,7 @@ fn gdk_data_dir() -> Option<PathBuf> {
             return Some(PathBuf::from(xdg).join("negative").join("gdk"));
         }
         std::env::var_os("HOME")
+            .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .map(|p| p.join(".local").join("share").join("negative").join("gdk"))
     }
@@ -1225,8 +1226,36 @@ mod tests {
             Some("0.2.4-rc.1")
         );
         assert_eq!(parse_active_engine_version(""), None);
+        assert_eq!(parse_active_engine_version("."), None);
         assert_eq!(parse_active_engine_version(r#"{"version": "../evil"}"#), None);
         assert_eq!(parse_active_engine_version("0.2.3/nested"), None);
+    }
+
+    #[test]
+    fn velopack_engine_dir_in_root_matches_standard_and_macos_frameworks_layouts() {
+        let tmp = std::env::temp_dir().join(format!(
+            "gdk-api-velopack-root-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let frameworks = tmp.join("Contents").join("Frameworks");
+        std::fs::create_dir_all(&frameworks).unwrap();
+        let lib = library_filename();
+        std::fs::write(frameworks.join(lib), b"stub").unwrap();
+        assert_eq!(
+            velopack_engine_dir_in_root(&tmp, lib).as_deref(),
+            Some(frameworks.as_path())
+        );
+
+        let current = tmp.join("current");
+        std::fs::create_dir_all(&current).unwrap();
+        std::fs::write(current.join(lib), b"stub").unwrap();
+        assert_eq!(
+            velopack_engine_dir_in_root(&tmp, lib).as_deref(),
+            Some(current.as_path())
+        );
+
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]
