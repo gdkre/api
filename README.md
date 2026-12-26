@@ -1,5 +1,7 @@
 # GDK API
 
+Application and plugin SDK for [GDK](https://gdk.re).
+
 ## Docs
 
 - [Installation](https://docs.gdk.re/getting-started/installation)
