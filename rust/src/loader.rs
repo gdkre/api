@@ -718,6 +718,31 @@ fn velopack_engine_dir() -> Option<PathBuf> {
         return velopack_engine_dir_in_root(Path::new(trimmed), filename);
     }
 
+    if let Some(data_dir) = gdk_data_dir() {
+        let desktops_dir = data_dir.join("desktops");
+        if desktops_dir.is_dir() {
+            for name in ["active.json", "active.txt"] {
+                if let Ok(contents) = std::fs::read_to_string(desktops_dir.join(name))
+                    && let Some(ver) = parse_active_engine_version(&contents)
+                    && !ver.eq_ignore_ascii_case("velopack")
+                    && let Some(dir) = velopack_engine_dir_in_root(&desktops_dir.join(ver), filename)
+                {
+                    return Some(dir);
+                }
+            }
+            if let Ok(entries) = std::fs::read_dir(&desktops_dir) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_dir()
+                        && let Some(dir) = velopack_engine_dir_in_root(&path, filename)
+                    {
+                        return Some(dir);
+                    }
+                }
+            }
+        }
+    }
+
     default_velopack_roots()
         .into_iter()
         .find_map(|root| velopack_engine_dir_in_root(&root, filename))
