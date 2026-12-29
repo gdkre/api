@@ -1,6 +1,6 @@
 # gdk-api
 
-Dual-licensed (`MIT OR Apache-2.0`) Rust bindings for GDK's binary analysis backend (`gdk_backend.dll` / `.so` / `.dylib`) and debugger engine ABI.
+Dual-licensed (`MIT OR Apache-2.0`) Rust bindings for GDK.
 
 Full docs: **[docs.gdk.re](https://docs.gdk.re/api/overview)**
 
