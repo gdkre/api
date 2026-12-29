@@ -419,6 +419,26 @@ pub struct CppXrefRecord {
     pub kind: u32,
 }
 
+/// Machine-level lifting diagnostics captured alongside a [`crate::Decompilation`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct LiftDiagnostics {
+    /// True when every instruction in the lifted graph had full semantic coverage.
+    pub complete: bool,
+    /// Number of `Unsupported` operations remaining in the lifted machine graph.
+    pub unsupported_count: u64,
+    /// Validation outcome from machine-graph verification (e.g. `"ok"` or an error summary).
+    pub validation_status: String,
+    /// Number of basic blocks in the lifted machine graph.
+    #[serde(default)]
+    pub block_count: u64,
+    /// Number of operations in the lifted machine graph.
+    #[serde(default)]
+    pub operation_count: u64,
+    /// Virtual addresses of instructions that emitted `Unsupported` operations.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unsupported_addresses: Vec<u64>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum VariableAccessKind {
     Declaration,
@@ -707,6 +727,10 @@ unsafe extern "C" {
     pub fn gdk_decompilation_cpp_navigation(decomp: *const GdkDecompilation) -> CppNavigationData;
     pub fn gdk_decompilation_variable_xrefs(decomp: *const GdkDecompilation) -> VariableXrefsData;
     pub fn gdk_decompilation_il_tokens(decomp: *const GdkDecompilation) -> IlTokensData;
+    pub fn gdk_decompilation_diagnostics(
+        decomp: *const GdkDecompilation,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
     pub fn gdk_decompilation_free(decomp: *mut GdkDecompilation);
     pub fn gdk_image_set_function_overrides(
         image: *mut GdkImage,

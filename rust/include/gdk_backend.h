@@ -391,6 +391,7 @@ GdkStatus gdk_image_decompile_function(
 );
 GdkDecompilationData gdk_decompilation_data(const GdkDecompilation *decomp);
 GdkCppNavigationData gdk_decompilation_cpp_navigation(const GdkDecompilation *decomp);
+GdkStatus gdk_decompilation_diagnostics(const GdkDecompilation *decomp, GdkBuffer **out_buffer);
 void gdk_decompilation_free(GdkDecompilation *decomp);
 
 /* Utilities */

@@ -69,8 +69,8 @@ pub use bindiff::DiffClient;
 pub use config::{EngineConfig, StorageMode};
 pub use disassembly::Instruction;
 pub use ffi::{
-    CallSiteSignatureOverride, FunctionDecompileOverrides, IlTokenKind, VariableAccessKind,
-    VariableMergeOverride, VariableSplitOverride,
+    CallSiteSignatureOverride, FunctionDecompileOverrides, IlTokenKind, LiftDiagnostics,
+    VariableAccessKind, VariableMergeOverride, VariableSplitOverride,
 };
 pub use function::Function;
 #[cfg(any(feature = "native", feature = "link-time"))]

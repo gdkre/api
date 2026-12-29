@@ -94,6 +94,9 @@ pub(crate) struct BackendVTable {
         Option<unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::VariableXrefsData>,
     pub(crate) decompilation_il_tokens:
         Option<unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::IlTokensData>,
+    pub(crate) decompilation_diagnostics: Option<
+        unsafe extern "C" fn(*const ffi::GdkDecompilation, *mut *mut ffi::GdkBuffer) -> ffi::Status,
+    >,
     pub(crate) image_set_function_overrides:
         Option<unsafe extern "C" fn(*mut ffi::GdkImage, u64, ffi::Bytes) -> ffi::Status>,
     pub(crate) decompilation_free: unsafe extern "C" fn(*mut ffi::GdkDecompilation),
@@ -878,6 +881,7 @@ fn link_time_vtable() -> Result<BackendVTable> {
         decompilation_cpp_navigation: Some(ffi::gdk_decompilation_cpp_navigation),
         decompilation_variable_xrefs: Some(ffi::gdk_decompilation_variable_xrefs),
         decompilation_il_tokens: Some(ffi::gdk_decompilation_il_tokens),
+        decompilation_diagnostics: Some(ffi::gdk_decompilation_diagnostics),
         image_set_function_overrides: Some(ffi::gdk_image_set_function_overrides),
         decompilation_free: ffi::gdk_decompilation_free,
         demangle: ffi::gdk_demangle,
@@ -1051,6 +1055,10 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
                 .map(|s| *s),
             decompilation_il_tokens: library
                 .get(b"gdk_decompilation_il_tokens\0")
+                .ok()
+                .map(|s| *s),
+            decompilation_diagnostics: library
+                .get(b"gdk_decompilation_diagnostics\0")
                 .ok()
                 .map(|s| *s),
             image_set_function_overrides: library

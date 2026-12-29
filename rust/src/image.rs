@@ -1799,6 +1799,22 @@ impl Decompilation {
             detail: (row.detail.length != 0).then(|| row.detail.str(arena)),
         })
     }
+
+    /// Machine-level lifting diagnostics (`complete`, `unsupported_count`, `validation_status`),
+    /// when reported by the backend for this decompilation / IL output.
+    pub fn lift_diagnostics(&self) -> Option<ffi::LiftDiagnostics> {
+        let func = self.vtable.decompilation_diagnostics?;
+        let mut out_buf: *mut ffi::GdkBuffer = std::ptr::null_mut();
+        let status = unsafe { func(self.handle.as_ptr(), &mut out_buf) };
+        if status != ffi::OK {
+            return None;
+        }
+        let ptr = NonNull::new(out_buf)?;
+        let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
+        let parsed = serde_json::from_slice(unsafe { slice_from_bytes(data) }).ok();
+        unsafe { (self.vtable.buffer_free)(ptr.as_ptr()) };
+        parsed
+    }
 }
 
 pub use crate::ffi::{
