@@ -10,6 +10,7 @@ pub mod arch;
 pub mod catalog;
 pub mod cli_image;
 pub mod contributions;
+pub mod high_il;
 pub mod host;
 pub mod il;
 pub mod lifecycle;

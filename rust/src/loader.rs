@@ -86,6 +86,14 @@ pub(crate) struct BackendVTable {
         *const ffi::DecompileOptionsRaw,
         *mut *mut ffi::GdkDecompilation,
     ) -> ffi::Status,
+    pub(crate) image_high_il_snapshot: Option<
+        unsafe extern "C" fn(
+            *const ffi::GdkImage,
+            u64,
+            *const ffi::DecompileOptionsRaw,
+            *mut *mut ffi::GdkBuffer,
+        ) -> ffi::Status,
+    >,
     pub(crate) decompilation_data:
         unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::DecompilationData,
     pub(crate) decompilation_cpp_navigation:
@@ -150,6 +158,15 @@ pub(crate) struct BackendVTable {
             *mut ffi::GdkPluginHost,
             ffi::Bytes,
             ffi::Bytes,
+            *mut *mut ffi::GdkBuffer,
+        ) -> ffi::Status,
+    >,
+    pub(crate) plugin_host_dispatch_on_image: Option<
+        unsafe extern "C" fn(
+            *mut ffi::GdkPluginHost,
+            ffi::Bytes,
+            ffi::Bytes,
+            *const ffi::GdkImage,
             *mut *mut ffi::GdkBuffer,
         ) -> ffi::Status,
     >,
@@ -877,6 +894,7 @@ fn link_time_vtable() -> Result<BackendVTable> {
         disassembly_data: ffi::gdk_disassembly_data,
         disassembly_free: ffi::gdk_disassembly_free,
         image_decompile_function: ffi::gdk_image_decompile_function,
+        image_high_il_snapshot: Some(ffi::gdk_image_high_il_snapshot),
         decompilation_data: ffi::gdk_decompilation_data,
         decompilation_cpp_navigation: Some(ffi::gdk_decompilation_cpp_navigation),
         decompilation_variable_xrefs: Some(ffi::gdk_decompilation_variable_xrefs),
@@ -895,6 +913,7 @@ fn link_time_vtable() -> Result<BackendVTable> {
         plugin_host_load_bytes: Some(ffi::gdk_plugin_host_load_bytes),
         plugin_host_call: Some(ffi::gdk_plugin_host_call),
         plugin_host_dispatch: Some(ffi::gdk_plugin_host_dispatch),
+        plugin_host_dispatch_on_image: Some(ffi::gdk_plugin_host_dispatch_on_image),
         plugin_host_unload: Some(ffi::gdk_plugin_host_unload),
         plugin_host_state: Some(ffi::gdk_plugin_host_state),
         mcp_server_new: Some(ffi::gdk_mcp_server_new),
@@ -1044,6 +1063,10 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
             disassembly_data: sym!(library, b"gdk_disassembly_data\0"),
             disassembly_free: sym!(library, b"gdk_disassembly_free\0"),
             image_decompile_function: sym!(library, b"gdk_image_decompile_function\0"),
+            image_high_il_snapshot: library
+                .get(b"gdk_image_high_il_snapshot\0")
+                .ok()
+                .map(|s| *s),
             decompilation_data: sym!(library, b"gdk_decompilation_data\0"),
             decompilation_cpp_navigation: library
                 .get(b"gdk_decompilation_cpp_navigation\0")
@@ -1083,6 +1106,10 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
                 .map(|s| *s),
             plugin_host_call: library.get(b"gdk_plugin_host_call\0").ok().map(|s| *s),
             plugin_host_dispatch: library.get(b"gdk_plugin_host_dispatch\0").ok().map(|s| *s),
+            plugin_host_dispatch_on_image: library
+                .get(b"gdk_plugin_host_dispatch_on_image\0")
+                .ok()
+                .map(|s| *s),
             plugin_host_unload: library.get(b"gdk_plugin_host_unload\0").ok().map(|s| *s),
             plugin_host_state: library.get(b"gdk_plugin_host_state\0").ok().map(|s| *s),
             mcp_server_new: library.get(b"gdk_mcp_server_new\0").ok().map(|s| *s),

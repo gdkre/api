@@ -23,7 +23,7 @@
       "shortLabel": "Python",
       "category": { "group": "pseudocode" },
       "language": "python",
-      "requiredData": ["disassembly", "symbols"],
+      "requiredData": ["highIl", "symbols"],
       "supportedPresentations": ["listing", "linear", "graph"],
       "defaultPresentation": "listing",
       "syntaxTokens": [

@@ -129,6 +129,17 @@
             "null"
           ]
         },
+        "highIl": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HighIlSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Structured, typed High IL AST snapshot populated on demand when the provider declares [`AnalysisDataRequirement::HighIl`]."
+        },
         "ilLines": {
           "items": {
             "type": "string"
@@ -503,6 +514,2601 @@
         "selectionChanged",
         "analysisOutput",
         "dataRange"
+      ],
+      "type": "string"
+    },
+    "HighIlBinaryOp": {
+      "description": "Binary arithmetic, bitwise, shift, or floating-point operator in [`HighIlExpr::Binary`].",
+      "enum": [
+        "add",
+        "sub",
+        "mul",
+        "mulWideU",
+        "mulWideS",
+        "divU",
+        "divS",
+        "remU",
+        "remS",
+        "and",
+        "or",
+        "xor",
+        "shl",
+        "shrLogical",
+        "shrArithmetic",
+        "rol",
+        "ror",
+        "floatAdd",
+        "floatSub",
+        "floatMul",
+        "floatDiv"
+      ],
+      "type": "string"
+    },
+    "HighIlBlock": {
+      "description": "Basic block in the CFG view of a [`HighIlFunction`].",
+      "properties": {
+        "endAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "predecessors": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "startAddress": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "statements": {
+          "items": {
+            "$ref": "#/definitions/HighIlStmt"
+          },
+          "type": "array"
+        },
+        "successors": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "HighIlCastKind": {
+      "description": "Conversion kind in [`HighIlExpr::Cast`].",
+      "enum": [
+        "zeroExtend",
+        "signExtend",
+        "truncate",
+        "bitcast",
+        "intToFloat",
+        "floatToInt",
+        "floatConvert"
+      ],
+      "type": "string"
+    },
+    "HighIlCompareOp": {
+      "description": "Comparison operator in [`HighIlExpr::Compare`].",
+      "enum": [
+        "equal",
+        "notEqual",
+        "unsignedLess",
+        "unsignedLessEqual",
+        "unsignedGreater",
+        "unsignedGreaterEqual",
+        "signedLess",
+        "signedLessEqual",
+        "signedGreater",
+        "signedGreaterEqual",
+        "floatEqual",
+        "floatNotEqual",
+        "floatLess",
+        "floatLessEqual",
+        "floatGreater",
+        "floatGreaterEqual",
+        "floatNan"
+      ],
+      "type": "string"
+    },
+    "HighIlEarlyExitKind": {
+      "description": "Reason classification for [`HighIlStmtKind::EarlyExit`].",
+      "oneOf": [
+        {
+          "properties": {
+            "callee_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "nonReturningCall"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "abort"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "trap"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlEnumVariant": {
+      "description": "Single variant of a recovered enum definition.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
+    "HighIlExpr": {
+      "description": "Typed High IL expression AST node.",
+      "oneOf": [
+        {
+          "description": "Reference to a recovered variable (parameter, local, global, or temp).",
+          "properties": {
+            "id": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "var"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Integer literal (up to 128-bit via `value` low bits + optional `high` bits).",
+          "properties": {
+            "high": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "constInt"
+              ],
+              "type": "string"
+            },
+            "signed": {
+              "type": "boolean"
+            },
+            "value": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "IEEE 754 floating-point constant stored as exact raw bits (`f32` in low 32 bits, `f64` in 64 bits).",
+          "properties": {
+            "bits": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "constFloat"
+              ],
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bits",
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "SIMD vector constant in little-endian lane-0-first byte order.",
+          "properties": {
+            "bytes": {
+              "items": {
+                "format": "uint8",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "constVector"
+              ],
+              "type": "string"
+            },
+            "lane_kind": {
+              "$ref": "#/definitions/HighIlVectorLaneKind"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bytes",
+            "kind",
+            "lane_kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Constant address / pointer literal with optional resolved symbol name.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "constPointer"
+              ],
+              "type": "string"
+            },
+            "symbol_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "address",
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Decoded string literal referencing an address in read-only data.",
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "is_wide": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "stringLiteral"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "address",
+            "kind",
+            "value",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Address-of a variable (`&var`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "addressOf"
+              ],
+              "type": "string"
+            },
+            "var_id": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "var_name": {
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "var_id",
+            "var_name",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Memory load / pointer dereference (`*expr`).",
+          "properties": {
+            "expr": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "deref"
+              ],
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expr",
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Indexed element access (`base[index]` with byte stride).",
+          "properties": {
+            "base": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "index": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "arrayIndex"
+              ],
+              "type": "string"
+            },
+            "stride": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "base",
+            "index",
+            "kind",
+            "stride",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Struct or aggregate member access (`base.field_name` at byte `offset`).",
+          "properties": {
+            "base": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "field_name": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "fieldAccess"
+              ],
+              "type": "string"
+            },
+            "offset": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "base",
+            "field_name",
+            "kind",
+            "offset",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unary operation.",
+          "properties": {
+            "expr": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "unary"
+              ],
+              "type": "string"
+            },
+            "op": {
+              "$ref": "#/definitions/HighIlUnaryOp"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expr",
+            "kind",
+            "op",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Binary arithmetic / bitwise / shift / float operation.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "binary"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "$ref": "#/definitions/HighIlBinaryOp"
+            },
+            "right": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "op",
+            "right",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Binary comparison yielding a boolean/1-bit predicate.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "compare"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "$ref": "#/definitions/HighIlCompareOp"
+            },
+            "right": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "op",
+            "right",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Short-circuit logical AND (`left && right`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "logicalAnd"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "right": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "right",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Short-circuit logical OR (`left || right`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "logicalOr"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "right": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "left",
+            "right",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Type conversion / cast expression.",
+          "properties": {
+            "cast_kind": {
+              "$ref": "#/definitions/HighIlCastKind"
+            },
+            "expr": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "cast"
+              ],
+              "type": "string"
+            },
+            "target_type": {
+              "$ref": "#/definitions/HighIlType"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "cast_kind",
+            "expr",
+            "kind",
+            "target_type",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Ternary conditional select (`condition ? on_true : on_false`).",
+          "properties": {
+            "condition": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "select"
+              ],
+              "type": "string"
+            },
+            "on_false": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "on_true": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "condition",
+            "kind",
+            "on_false",
+            "on_true",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Value-producing function call expression.",
+          "properties": {
+            "arguments": {
+              "items": {
+                "$ref": "#/definitions/HighIlExpr"
+              },
+              "type": "array"
+            },
+            "callee_address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "callee_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "call"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "target",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Architecture or compiler intrinsic expression.",
+          "properties": {
+            "arguments": {
+              "items": {
+                "$ref": "#/definitions/HighIlExpr"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "intrinsic"
+              ],
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unknown or unmodeled value.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "$ref": "#/definitions/HighIlUnknownKind"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "width_bits"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlFunction": {
+      "description": "Complete structured High IL representation of a single decompiled function.",
+      "properties": {
+        "address": {
+          "description": "Entry virtual address of the function.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "blocks": {
+          "description": "Optional CFG basic block view for graph views or unstructured regions.",
+          "items": {
+            "$ref": "#/definitions/HighIlBlock"
+          },
+          "type": "array"
+        },
+        "body": {
+          "description": "Structured top-level statement AST forming the function body.",
+          "items": {
+            "$ref": "#/definitions/HighIlStmt"
+          },
+          "type": "array"
+        },
+        "callingConvention": {
+          "description": "Calling convention (e.g. `\"win64\"`, `\"sysv64\"`, `\"cdecl\"`, `\"aapcs64\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "globals": {
+          "description": "Global variables referenced by the function.",
+          "items": {
+            "$ref": "#/definitions/HighIlVar"
+          },
+          "type": "array"
+        },
+        "locals": {
+          "description": "Local and temporary variables declared inside the function body.",
+          "items": {
+            "$ref": "#/definitions/HighIlVar"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Resolved (or synthesized) function name.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Ordered function parameter variables.",
+          "items": {
+            "$ref": "#/definitions/HighIlVar"
+          },
+          "type": "array"
+        },
+        "signature": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlSignature"
+            }
+          ],
+          "default": {
+            "returnType": {
+              "kind": "unknown"
+            }
+          },
+          "description": "Reconciled return type and parameter signature."
+        }
+      },
+      "required": [
+        "address",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HighIlParam": {
+      "description": "Recovered parameter entry in a [`HighIlSignature`].",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "rawType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ty": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlType"
+            }
+          ],
+          "default": {
+            "kind": "unknown"
+          }
+        },
+        "widthBits": {
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "position"
+      ],
+      "type": "object"
+    },
+    "HighIlSehFilter": {
+      "description": "Exception-handling filter in [`HighIlStmtKind::TryExcept`].",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "executeHandler"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "continueSearch"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "expr": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "kind": {
+              "enum": [
+                "filterExpr"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "expr",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "filterFunction"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlSignature": {
+      "description": "Reconciled function signature metadata.",
+      "properties": {
+        "noReturn": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/definitions/HighIlParam"
+          },
+          "type": "array"
+        },
+        "rawDeclaration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rawReturnType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "returnType": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlType"
+            }
+          ],
+          "default": {
+            "kind": "unknown"
+          }
+        },
+        "variadic": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "HighIlSnapshot": {
+      "description": "Versioned, self-contained High IL snapshot passed to custom decompiler language plugins.",
+      "properties": {
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "function": {
+          "$ref": "#/definitions/HighIlFunction"
+        },
+        "imageBase": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "limitations": {
+          "description": "Non-fatal lowering notes or decompilation limitations.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pointerWidthBits": {
+          "default": 0,
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "default": 1,
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "strings": {
+          "description": "Resolved string literals referenced by the function.",
+          "items": {
+            "$ref": "#/definitions/HighIlStringRef"
+          },
+          "type": "array"
+        },
+        "symbols": {
+          "description": "Resolved symbol references (callees, globals, data symbols) referenced by the function.",
+          "items": {
+            "$ref": "#/definitions/HighIlSymbolRef"
+          },
+          "type": "array"
+        },
+        "types": {
+          "description": "Recovered struct, enum, and alias definitions referenced by the function.",
+          "items": {
+            "$ref": "#/definitions/HighIlTypeDef"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "function"
+      ],
+      "type": "object"
+    },
+    "HighIlStateMachineState": {
+      "description": "One dispatch state in a [`HighIlStmtKind::StateMachine`] for irreducible CFGs.",
+      "properties": {
+        "block": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "body": {
+          "items": {
+            "$ref": "#/definitions/HighIlStmt"
+          },
+          "type": "array"
+        },
+        "stateValue": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "block",
+        "stateValue"
+      ],
+      "type": "object"
+    },
+    "HighIlStmt": {
+      "description": "Structured statement or control-flow AST node with native VA provenance.",
+      "properties": {
+        "addresses": {
+          "description": "Native virtual addresses (VAs) associated with this statement or control node.",
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "comment": {
+          "description": "Optional provenance or user comment attached to this statement.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/definitions/HighIlStmtKind"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "HighIlStmtKind": {
+      "description": "Discriminated union of structured High IL statements and control-flow constructs.",
+      "oneOf": [
+        {
+          "description": "Ordered lexical block of child statements.",
+          "properties": {
+            "op": {
+              "enum": [
+                "block"
+              ],
+              "type": "string"
+            },
+            "statements": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Conditional branch (`if (condition) { then_branch } else { else_branch }`).",
+          "properties": {
+            "condition": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "else_branch": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "if"
+              ],
+              "type": "string"
+            },
+            "then_branch": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "condition",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Pre-tested loop (`while (condition) { body }`).",
+          "properties": {
+            "body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "condition": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "enum": [
+                "while"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "condition",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Post-tested loop (`do { body } while (condition)`).",
+          "properties": {
+            "body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "condition": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "enum": [
+                "doWhile"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "condition",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Structured counting / iterator loop (`for (init; condition; step) { body }`).",
+          "properties": {
+            "body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/HighIlExpr"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "init": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/HighIlStmt"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "enum": [
+                "for"
+              ],
+              "type": "string"
+            },
+            "step": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/HighIlStmt"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unconditional loop (`loop { body }`).",
+          "properties": {
+            "body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "loop"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Multi-way switch / match dispatch.",
+          "properties": {
+            "cases": {
+              "items": {
+                "$ref": "#/definitions/HighIlSwitchCase"
+              },
+              "type": "array"
+            },
+            "default": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "switch"
+              ],
+              "type": "string"
+            },
+            "selector": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "op",
+            "selector"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Break out of the innermost loop or switch.",
+          "properties": {
+            "op": {
+              "enum": [
+                "break"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Continue to the next iteration of the innermost loop.",
+          "properties": {
+            "op": {
+              "enum": [
+                "continue"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Return from the current function with zero or more values.",
+          "properties": {
+            "op": {
+              "enum": [
+                "return"
+              ],
+              "type": "string"
+            },
+            "values": {
+              "items": {
+                "$ref": "#/definitions/HighIlExpr"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Variable assignment (`dest = value`).",
+          "properties": {
+            "dest_id": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "dest_name": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "assign"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "dest_id",
+            "dest_name",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Struct field assignment (`dest.field_name = value`).",
+          "properties": {
+            "dest_id": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "dest_name": {
+              "type": "string"
+            },
+            "field_name": {
+              "type": "string"
+            },
+            "offset": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "assignField"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "dest_id",
+            "dest_name",
+            "field_name",
+            "offset",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Indexed element assignment (`base[index] = value`).",
+          "properties": {
+            "base_id": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "base_name": {
+              "type": "string"
+            },
+            "index": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "enum": [
+                "assignIndex"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "base_id",
+            "base_name",
+            "index",
+            "op",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Memory store (`*(address) = value`).",
+          "properties": {
+            "address": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "enum": [
+                "store"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "address",
+            "op",
+            "value",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Statement-level call with optional result assignments.",
+          "properties": {
+            "arguments": {
+              "items": {
+                "$ref": "#/definitions/HighIlExpr"
+              },
+              "type": "array"
+            },
+            "callee_address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "callee_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "op": {
+              "enum": [
+                "call"
+              ],
+              "type": "string"
+            },
+            "results": {
+              "items": {
+                "$ref": "#/definitions/HighIlVarRef"
+              },
+              "type": "array"
+            },
+            "target": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "op",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Standalone expression evaluated for side effects.",
+          "properties": {
+            "expr": {
+              "$ref": "#/definitions/HighIlExpr"
+            },
+            "op": {
+              "enum": [
+                "expr"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "expr",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unconditional branch to a CFG label (residual unstructured jump).",
+          "properties": {
+            "op": {
+              "enum": [
+                "goto"
+              ],
+              "type": "string"
+            },
+            "target_block": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "target_block"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Target label corresponding to a CFG basic block.",
+          "properties": {
+            "block": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "label"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "block",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Indirect jump to a computed address.",
+          "properties": {
+            "op": {
+              "enum": [
+                "jumpIndirect"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "$ref": "#/definitions/HighIlExpr"
+            }
+          },
+          "required": [
+            "op",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Structured exception handling `try { ... } except (filter) { ... }`.",
+          "properties": {
+            "catch_body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "filter": {
+              "$ref": "#/definitions/HighIlSehFilter"
+            },
+            "op": {
+              "enum": [
+                "tryExcept"
+              ],
+              "type": "string"
+            },
+            "try_body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "filter",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Structured exception handling `try { ... } finally { ... }`.",
+          "properties": {
+            "finally_body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "tryFinally"
+              ],
+              "type": "string"
+            },
+            "try_body": {
+              "items": {
+                "$ref": "#/definitions/HighIlStmt"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "State-machine dispatch loop used for irreducible CFG regions.",
+          "properties": {
+            "entry_state": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "stateMachine"
+              ],
+              "type": "string"
+            },
+            "state_var": {
+              "type": "string"
+            },
+            "states": {
+              "items": {
+                "$ref": "#/definitions/HighIlStateMachineState"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "entry_state",
+            "op",
+            "state_var"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Non-returning call, abort, or trap exit.",
+          "properties": {
+            "exit_kind": {
+              "$ref": "#/definitions/HighIlEarlyExitKind"
+            },
+            "op": {
+              "enum": [
+                "earlyExit"
+              ],
+              "type": "string"
+            },
+            "statement": {
+              "$ref": "#/definitions/HighIlStmt"
+            }
+          },
+          "required": [
+            "exit_kind",
+            "op",
+            "statement"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Residual unstructured CFG region referencing block IDs in [`HighIlFunction::blocks`].",
+          "properties": {
+            "blocks": {
+              "items": {
+                "format": "uint32",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "op": {
+              "enum": [
+                "unstructured"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "entry",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Processor trap or exception terminator.",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "trap"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Statement-level architecture/compiler intrinsic.",
+          "properties": {
+            "arguments": {
+              "items": {
+                "$ref": "#/definitions/HighIlExpr"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "intrinsic"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unmodeled or unsupported operation kept for provenance.",
+          "properties": {
+            "op": {
+              "enum": [
+                "unsupported"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "No-op placeholder.",
+          "properties": {
+            "op": {
+              "enum": [
+                "nop"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlStringRef": {
+      "description": "Decoded string literal referenced at a virtual address within the snapshot.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "isWide": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "value"
+      ],
+      "type": "object"
+    },
+    "HighIlStructField": {
+      "description": "Member field of a recovered struct or aggregate type.",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sizeBytes": {
+          "default": 0,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "ty": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlType"
+            }
+          ],
+          "default": {
+            "kind": "unknown"
+          }
+        }
+      },
+      "required": [
+        "offset"
+      ],
+      "type": "object"
+    },
+    "HighIlSwitchCase": {
+      "description": "One case arm in a [`HighIlStmtKind::Switch`] statement.",
+      "properties": {
+        "body": {
+          "items": {
+            "$ref": "#/definitions/HighIlStmt"
+          },
+          "type": "array"
+        },
+        "ranges": {
+          "items": {
+            "items": [
+              {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "format": "uint64",
+                "minimum": 0.0,
+                "type": "integer"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "format": "uint64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "HighIlSymbolRef": {
+      "description": "Symbol reference resolved at a virtual address within the snapshot.",
+      "properties": {
+        "address": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "declaration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HighIlType": {
+      "description": "Language-agnostic recovered type in High IL.",
+      "oneOf": [
+        {
+          "description": "Unconstrained or unrecovered type.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "unknown"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unit / void return type.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "void"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "1-bit boolean.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "bool"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Integer primitive (`width_bits` = 8, 16, 32, 64, 128, etc.).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "int"
+              ],
+              "type": "string"
+            },
+            "signed": {
+              "default": false,
+              "type": "boolean"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "IEEE 754 floating-point primitive (`width_bits` = 32, 64, etc.).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "float"
+              ],
+              "type": "string"
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "SIMD vector register type (`v128`, `v256`, `v512`, or typed float lanes).",
+          "properties": {
+            "is_float": {
+              "default": false,
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "simdVector"
+              ],
+              "type": "string"
+            },
+            "lane_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "width_bits": {
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "width_bits"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Pointer to `target`.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "pointer"
+              ],
+              "type": "string"
+            },
+            "mutable": {
+              "default": false,
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/definitions/HighIlType"
+            },
+            "width_bits": {
+              "default": 0,
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Contiguous array of `element` with optional fixed length.",
+          "properties": {
+            "count": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "element": {
+              "$ref": "#/definitions/HighIlType"
+            },
+            "kind": {
+              "enum": [
+                "array"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "element",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Heterogeneous record / struct layout.",
+          "properties": {
+            "fields": {
+              "items": {
+                "$ref": "#/definitions/HighIlStructField"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "struct"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "size_bytes": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Enumerated integer type.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "enum"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "underlying_width_bits": {
+              "default": 0,
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Function pointer / prototype signature.",
+          "properties": {
+            "convention": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "function"
+              ],
+              "type": "string"
+            },
+            "parameters": {
+              "items": {
+                "$ref": "#/definitions/HighIlType"
+              },
+              "type": "array"
+            },
+            "return_type": {
+              "$ref": "#/definitions/HighIlType"
+            },
+            "variadic": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "return_type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Forward or opaque named type reference.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "named"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlTypeDef": {
+      "description": "Top-level recovered type definition bundled in [`HighIlSnapshot::types`].",
+      "oneOf": [
+        {
+          "properties": {
+            "fields": {
+              "items": {
+                "$ref": "#/definitions/HighIlStructField"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "struct"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "default": 0,
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "enum"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "underlying_width_bits": {
+              "default": 0,
+              "format": "uint16",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "variants": {
+              "items": {
+                "$ref": "#/definitions/HighIlEnumVariant"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "alias"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "target": {
+              "$ref": "#/definitions/HighIlType"
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "target"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlUnaryOp": {
+      "description": "Unary operator in [`HighIlExpr::Unary`].",
+      "enum": [
+        "negate",
+        "bitNot",
+        "logicalNot",
+        "popCount",
+        "countLeadingZeros",
+        "countTrailingZeros",
+        "floatNeg",
+        "floatAbs",
+        "floatSqrt"
+      ],
+      "type": "string"
+    },
+    "HighIlUnknownKind": {
+      "description": "Source reason for [`HighIlExpr::Unknown`].",
+      "enum": [
+        "runtimeInput",
+        "unspecified"
+      ],
+      "type": "string"
+    },
+    "HighIlVar": {
+      "description": "Recovered variable (parameter, local, global, or temporary) in a [`HighIlFunction`].",
+      "properties": {
+        "id": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "kind": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlVarKind"
+            }
+          ],
+          "default": {
+            "kind": "local"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "ty": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/HighIlType"
+            }
+          ],
+          "default": {
+            "kind": "unknown"
+          }
+        },
+        "widthBits": {
+          "default": 0,
+          "format": "uint16",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HighIlVarKind": {
+      "description": "Storage / semantic role of a [`HighIlVar`].",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "parameter"
+              ],
+              "type": "string"
+            },
+            "position": {
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "position"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "local"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "address": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "global"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "temp"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HighIlVarRef": {
+      "description": "Lightweight reference to a variable (ID + display name) used in call outputs and targets.",
+      "properties": {
+        "id": {
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "HighIlVectorLaneKind": {
+      "description": "Element lane interpretation for [`HighIlExpr::ConstVector`].",
+      "enum": [
+        "float32",
+        "float64",
+        "int32",
+        "int64",
+        "rawBits"
       ],
       "type": "string"
     },

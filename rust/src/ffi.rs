@@ -1119,6 +1119,19 @@ unsafe extern "C" {
         progress: ProgressCallback,
         progress_context: *mut c_void,
     ) -> Status;
+    pub fn gdk_image_high_il_snapshot(
+        image: *const GdkImage,
+        address: u64,
+        options: *const DecompileOptionsRaw,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
+    pub fn gdk_plugin_host_dispatch_on_image(
+        host: *mut GdkPluginHost,
+        plugin_id: Bytes,
+        invocation_json: Bytes,
+        image: *const GdkImage,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
 }
 
 /// Forward host license bytes into the loaded `gdk_backend` library.

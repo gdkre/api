@@ -20,6 +20,14 @@ pub use crate::contributions::{
     PluginCommandContribution, PluginSettingDescriptor, PredicateContext, SettingKind,
     SettingScope, WhenPredicate,
 };
+pub use crate::high_il::{
+    HIGH_IL_SNAPSHOT_SCHEMA_VERSION, HighIlBinaryOp, HighIlBlock, HighIlBlockId, HighIlCastKind,
+    HighIlCompareOp, HighIlEarlyExitKind, HighIlEnumVariant, HighIlExpr, HighIlFunction,
+    HighIlParam, HighIlSehFilter, HighIlSignature, HighIlSnapshot, HighIlStateMachineState,
+    HighIlStmt, HighIlStmtKind, HighIlStringRef, HighIlStructField, HighIlSwitchCase,
+    HighIlSymbolRef, HighIlType, HighIlTypeDef, HighIlUnaryOp, HighIlUnknownKind, HighIlVar,
+    HighIlVarId, HighIlVarKind, HighIlVarRef, HighIlVectorLaneKind,
+};
 pub use crate::host::HostServices;
 pub use crate::il::{
     IlBinaryOp, IlBlock, IlBlockId, IlBuilder, IlEffects, IlExtension, IlFlagWrite, IlMemoryEffect,

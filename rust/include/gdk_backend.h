@@ -393,6 +393,12 @@ GdkDecompilationData gdk_decompilation_data(const GdkDecompilation *decomp);
 GdkCppNavigationData gdk_decompilation_cpp_navigation(const GdkDecompilation *decomp);
 GdkStatus gdk_decompilation_diagnostics(const GdkDecompilation *decomp, GdkBuffer **out_buffer);
 void gdk_decompilation_free(GdkDecompilation *decomp);
+GdkStatus gdk_image_high_il_snapshot(
+    const GdkImage *image,
+    uint64_t address,
+    const GdkDecompileOptions *options,
+    GdkBuffer **out_buffer
+);
 
 /* Utilities */
 GdkStatus gdk_demangle(GdkBytes name, GdkBuffer **out_buffer);
@@ -425,6 +431,13 @@ GdkStatus gdk_plugin_host_dispatch(
     GdkPluginHost *host,
     GdkBytes plugin_id,
     GdkBytes invocation_json,
+    GdkBuffer **out_buffer
+);
+GdkStatus gdk_plugin_host_dispatch_on_image(
+    GdkPluginHost *host,
+    GdkBytes plugin_id,
+    GdkBytes invocation_json,
+    const GdkImage *image,
     GdkBuffer **out_buffer
 );
 GdkStatus gdk_plugin_host_unload(GdkPluginHost *host, GdkBytes plugin_id, GdkBytes context_json);

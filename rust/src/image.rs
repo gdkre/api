@@ -1110,6 +1110,62 @@ impl Image {
         })
     }
 
+    /// Lower the function containing `address` (VA) to High IL and return the JSON-encoded
+    /// `HighIlSnapshot` payload for custom decompiler language plugins.
+    pub fn high_il_snapshot_json(
+        &self,
+        address: u64,
+        options: &DecompileOptions,
+    ) -> Result<Vec<u8>> {
+        let f = self
+            .vtable
+            .image_high_il_snapshot
+            .ok_or(Error::Unsupported)?;
+        let mut flags = 0u32;
+        if options.use_state_machine_for_irreducible {
+            flags |= ffi::DECOMPILE_STATE_MACHINE_IRREDUCIBLE;
+        }
+        if options.omit_downcasts {
+            flags |= ffi::DECOMPILE_OMIT_DOWNCASTS;
+        }
+        if options.omit_widening_casts {
+            flags |= ffi::DECOMPILE_OMIT_WIDENING_CASTS;
+        }
+        if options.omit_pointer_casts {
+            flags |= ffi::DECOMPILE_OMIT_POINTER_CASTS;
+        }
+        if options.beautify {
+            flags |= ffi::DECOMPILE_BEAUTIFY;
+        }
+        if options.cfg_graph {
+            flags |= ffi::DECOMPILE_CFG_GRAPH;
+        }
+        if options.raw_mode {
+            flags |= ffi::DECOMPILE_RAW_IL;
+        }
+        let raw_opts = ffi::DecompileOptionsRaw {
+            function_name: options
+                .function_name
+                .as_deref()
+                .map(|s| ffi::Bytes::new(s.as_bytes()))
+                .unwrap_or_else(ffi::Bytes::empty),
+            flags,
+        };
+        let mut buf = std::ptr::null_mut();
+        check(unsafe { f(self.handle.as_ptr(), address, &raw_opts, &mut buf) })?;
+        let Some(ptr) = NonNull::new(buf) else {
+            return Err(Error::BackendUnavailable);
+        };
+        let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
+        let bytes = if data.data.is_null() || data.length == 0 {
+            Vec::new()
+        } else {
+            unsafe { std::slice::from_raw_parts(data.data, data.length) }.to_vec()
+        };
+        unsafe { (self.vtable.buffer_free)(ptr.as_ptr()) };
+        Ok(bytes)
+    }
+
     /// Apply a provider-tagged [`crate::ExternalSymbolBatch`] directly to this image.
     ///
     /// Updates function/global names, signatures, comments, struct layouts, namespaces,

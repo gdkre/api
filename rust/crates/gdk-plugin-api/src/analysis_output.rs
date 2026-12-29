@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::high_il::HighIlSnapshot;
 use crate::widgets::{BadgeTone, Node, TextTone};
 
 /// Top-level menu grouping for an analysis output provider.
@@ -237,6 +238,10 @@ pub struct AnalysisContextSnapshot {
     pub instructions: Vec<SnapshotInstruction>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub il_lines: Vec<String>,
+    /// Structured, typed High IL AST snapshot populated on demand when the provider
+    /// declares [`AnalysisDataRequirement::HighIl`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub high_il: Option<HighIlSnapshot>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cfg_blocks: Vec<SnapshotCfgBlock>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

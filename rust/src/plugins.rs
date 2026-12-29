@@ -472,6 +472,27 @@ impl PluginHandle {
         take_buffer(self.host.vtable, buf)
     }
 
+    /// Dispatch a raw JSON-encoded plugin lifecycle invocation against an analyzed [`Image`].
+    ///
+    /// When the invocation is an `Event::AnalysisOutput` request for a provider declaring
+    /// `AnalysisDataRequirement::HighIl`, the backend populates `snapshot.high_il` on demand.
+    pub fn dispatch_raw_on(&self, image: &Image, invocation_json: &[u8]) -> Result<Vec<u8>> {
+        let Some(dispatch_fn) = self.host.vtable.plugin_host_dispatch_on_image else {
+            return self.dispatch_raw(invocation_json);
+        };
+        let mut buf = std::ptr::null_mut();
+        check(unsafe {
+            dispatch_fn(
+                self.host.handle.as_ptr(),
+                ffi::Bytes::new(self.manifest.id.as_bytes()),
+                ffi::Bytes::new(invocation_json),
+                image.raw_handle(),
+                &mut buf,
+            )
+        })?;
+        take_buffer(self.host.vtable, buf)
+    }
+
     fn call_inner(
         &self,
         function: &str,
