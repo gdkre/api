@@ -109,6 +109,68 @@ mod tests {
     }
 
     #[test]
+    fn manifest_supports_optional_cli_metadata_without_breaking_legacy_manifests() {
+        let with_cli: Manifest = serde_json::from_value(json!({
+            "apiVersion": 1,
+            "id": "example.dissector",
+            "name": "Example Dissector",
+            "version": "1.0.0",
+            "runtime": "native",
+            "entry": "example.dll",
+            "cli": {
+                "slug": "ex",
+                "aliases": ["example"],
+                "description": "Inspect example structures"
+            },
+            "mcpTools": [
+                {
+                    "name": "example_dump_types",
+                    "description": "Dump parsed types",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "va": { "type": "string" },
+                            "limit": { "type": "integer", "default": 50 }
+                        },
+                        "required": ["va"]
+                    },
+                    "cli": {
+                        "name": "dump-types",
+                        "aliases": ["dump"],
+                        "positional": ["va"],
+                        "examples": ["gdk p ex dump-types 0x140001000 --limit 20 --json"]
+                    }
+                }
+            ]
+        }))
+        .expect("manifest with cli overrides deserializes");
+        let cli = with_cli.cli.as_ref().expect("plugin cli present");
+        assert_eq!(cli.slug.as_deref(), Some("ex"));
+        assert_eq!(cli.aliases, vec!["example"]);
+        let tool_cli = with_cli.mcp_tools[0].cli.as_ref().expect("tool cli present");
+        assert_eq!(tool_cli.name.as_deref(), Some("dump-types"));
+        assert_eq!(tool_cli.positional, vec!["va"]);
+
+        let legacy: Manifest = serde_json::from_value(json!({
+            "apiVersion": 1,
+            "id": "example.legacy",
+            "name": "Legacy",
+            "version": "1.0.0",
+            "runtime": "native",
+            "entry": "legacy.dll",
+            "mcpTools": [
+                {
+                    "name": "legacy_scan",
+                    "description": "Scan binary"
+                }
+            ]
+        }))
+        .expect("legacy manifest without cli deserializes");
+        assert!(legacy.cli.is_none());
+        assert!(legacy.mcp_tools[0].cli.is_none());
+    }
+
+    #[test]
     fn fluent_builders_produce_valid_nodes() {
         let tree = ui::hsplit(
             0.35,

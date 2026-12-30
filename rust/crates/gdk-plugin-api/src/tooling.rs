@@ -488,7 +488,101 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
         }
     }
 
+    validate_cli_metadata(manifest, &mut diags);
+
     diags
+}
+
+fn validate_cli_metadata(manifest: &Manifest, diags: &mut Vec<ValidationDiagnostic>) {
+    if let Some(cli) = &manifest.cli {
+        if let Some(slug) = cli.slug.as_deref()
+            && !is_valid_cli_token(slug)
+        {
+            diags.push(
+                ValidationDiagnostic::error(
+                    "invalid_cli_slug",
+                    "cli.slug",
+                    format!("invalid CLI slug '{slug}'"),
+                )
+                .with_suggestion("use lowercase ASCII matching [a-z0-9][a-z0-9_-]*"),
+            );
+        }
+        for (aidx, alias) in cli.aliases.iter().enumerate() {
+            if !is_valid_cli_token(alias) {
+                diags.push(
+                    ValidationDiagnostic::error(
+                        "invalid_cli_alias",
+                        format!("cli.aliases[{aidx}]"),
+                        format!("invalid CLI alias '{alias}'"),
+                    )
+                    .with_suggestion("use lowercase ASCII matching [a-z0-9][a-z0-9_-]*"),
+                );
+            }
+        }
+    }
+
+    for (idx, tool) in manifest.mcp_tools.iter().enumerate() {
+        let Some(cli) = &tool.cli else {
+            continue;
+        };
+        let base = format!("mcpTools[{idx}].cli");
+        if let Some(name) = cli.name.as_deref()
+            && !is_valid_cli_token(name)
+        {
+            diags.push(
+                ValidationDiagnostic::error(
+                    "invalid_cli_method_name",
+                    format!("{base}.name"),
+                    format!("invalid CLI method name '{name}' for tool '{}'", tool.name),
+                )
+                .with_suggestion("use lowercase ASCII matching [a-z0-9][a-z0-9_-]*"),
+            );
+        }
+        for (aidx, alias) in cli.aliases.iter().enumerate() {
+            if !is_valid_cli_token(alias) {
+                diags.push(
+                    ValidationDiagnostic::error(
+                        "invalid_cli_method_alias",
+                        format!("{base}.aliases[{aidx}]"),
+                        format!("invalid CLI method alias '{alias}' for tool '{}'", tool.name),
+                    )
+                    .with_suggestion("use lowercase ASCII matching [a-z0-9][a-z0-9_-]*"),
+                );
+            }
+        }
+        if !cli.positional.is_empty()
+            && let Some(props) = tool
+                .input_schema
+                .get("properties")
+                .and_then(Value::as_object)
+        {
+            for (pidx, pos) in cli.positional.iter().enumerate() {
+                if !props.contains_key(pos) {
+                    diags.push(
+                        ValidationDiagnostic::warning(
+                            "unknown_cli_positional",
+                            format!("{base}.positional[{pidx}]"),
+                            format!(
+                                "positional arg '{pos}' on tool '{}' is not declared in inputSchema.properties",
+                                tool.name
+                            ),
+                        )
+                        .with_suggestion("match an existing property key in inputSchema.properties"),
+                    );
+                }
+            }
+        }
+    }
+}
+
+fn is_valid_cli_token(raw: &str) -> bool {
+    let bytes = raw.as_bytes();
+    !bytes.is_empty()
+        && bytes.len() <= 64
+        && bytes[0].is_ascii_alphanumeric()
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
 }
 
 /// Audit a manifest's declared capabilities for duplicates, excess counts, and high-privilege warnings.

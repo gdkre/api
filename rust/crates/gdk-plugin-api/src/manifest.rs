@@ -1,8 +1,8 @@
 //! Plugin manifest, lifecycle events, native plugin trait, and FFI export macros.
 
 pub use gdk_api::contracts::plugin::{
-    AnalysisViewDefinition, McpCategoryDefinition, McpToolDefinition, MenuItemDefinition,
-    PluginTabDefinition,
+    AnalysisViewDefinition, McpCategoryDefinition, McpToolCliDefinition, McpToolDefinition,
+    MenuItemDefinition, PluginCliDefinition, PluginTabDefinition,
 };
 
 use crate::analysis_output::{
@@ -117,6 +117,9 @@ pub struct Manifest {
     pub mcp_tools: Vec<McpToolDefinition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mcp_category: Option<McpCategoryDefinition>,
+    /// Optional CLI namespace overrides for `gdk p <plugin> <method>` projection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cli: Option<PluginCliDefinition>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub symbol_servers: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

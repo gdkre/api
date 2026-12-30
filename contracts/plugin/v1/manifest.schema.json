@@ -1105,6 +1105,45 @@
       ],
       "type": "object"
     },
+    "McpToolCliDefinition": {
+      "additionalProperties": false,
+      "description": "Optional CLI projection overrides declared on an [`McpToolDefinition`].",
+      "properties": {
+        "aliases": {
+          "description": "Additional method aliases accepted under `gdk p <plugin> <alias>`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "examples": {
+          "description": "Usage examples rendered in `gdk p <plugin> <method> --help` and `gdk commands --json`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hidden": {
+          "description": "Hide this tool from `gdk p` listings and `gdk commands --json` (still callable via `gdk call`).",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Custom kebab-case subcommand name under `gdk p <plugin> <name>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "positional": {
+          "description": "Ordered schema property names that may also be supplied as positional CLI arguments.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "McpToolDefinition": {
       "additionalProperties": false,
       "description": "Optional MCP tool exposed by a plugin.",
@@ -1114,6 +1153,16 @@
             "$ref": "#/definitions/Capability"
           },
           "type": "array"
+        },
+        "cli": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/McpToolCliDefinition"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "command": {
           "type": [
@@ -3859,6 +3908,34 @@
         }
       ]
     },
+    "PluginCliDefinition": {
+      "additionalProperties": false,
+      "description": "Optional CLI projection overrides declared on a plugin's `plugin.json` manifest.",
+      "properties": {
+        "aliases": {
+          "description": "Additional CLI aliases accepted for `gdk p <alias> ...`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "description": "Optional one-line summary shown in `gdk p --list` and `gdk p <plugin> --help`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slug": {
+          "description": "Short canonical CLI namespace slug (e.g. `\"unity\"` for `example.unity-dissector`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "PluginCommandContribution": {
       "additionalProperties": false,
       "description": "Command contributed to the unified command registry (menus, command palette, keybindings).",
@@ -4777,6 +4854,17 @@
     },
     "changelog": {
       "type": "string"
+    },
+    "cli": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/PluginCliDefinition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional CLI namespace overrides for `gdk p <plugin> <method>` projection."
     },
     "commands": {
       "description": "Commands registered into the unified command palette, menus, and keybind system.",

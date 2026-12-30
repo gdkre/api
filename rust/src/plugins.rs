@@ -13,7 +13,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::contracts::plugin::{McpCategoryDefinition, McpToolDefinition};
+use crate::contracts::plugin::{McpCategoryDefinition, McpToolDefinition, PluginCliDefinition};
 use crate::image::check;
 use crate::loader::BackendVTable;
 use crate::{API_VERSION, Capability, Error, Image, Result, Session, ffi};
@@ -51,6 +51,8 @@ pub struct PluginManifest {
     pub mcp_tools: Vec<PluginFunction>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mcp_category: Option<McpCategoryDefinition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cli: Option<PluginCliDefinition>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub symbol_servers: Vec<String>,
 }
@@ -77,6 +79,7 @@ impl PluginManifest {
             capabilities: Vec::new(),
             mcp_tools: Vec::new(),
             mcp_category: None,
+            cli: None,
             symbol_servers: Vec::new(),
         }
     }
@@ -95,6 +98,7 @@ impl PluginManifest {
             command: None,
             capabilities: Vec::new(),
             is_write: false,
+            cli: None,
         });
         self
     }
