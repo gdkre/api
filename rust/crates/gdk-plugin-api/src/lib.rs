@@ -147,7 +147,10 @@ mod tests {
         let cli = with_cli.cli.as_ref().expect("plugin cli present");
         assert_eq!(cli.slug.as_deref(), Some("ex"));
         assert_eq!(cli.aliases, vec!["example"]);
-        let tool_cli = with_cli.mcp_tools[0].cli.as_ref().expect("tool cli present");
+        let tool_cli = with_cli.mcp_tools[0]
+            .cli
+            .as_ref()
+            .expect("tool cli present");
         assert_eq!(tool_cli.name.as_deref(), Some("dump-types"));
         assert_eq!(tool_cli.positional, vec!["va"]);
 
@@ -294,9 +297,14 @@ mod tests {
 
         let diags = validate_manifest_detailed(&bad_manifest);
         assert!(has_errors(&diags));
-        assert!(diags.iter().any(|d| d.code == "reserved_plugin_id" && d.path == "id"));
+        assert!(
+            diags
+                .iter()
+                .any(|d| d.code == "reserved_plugin_id" && d.path == "id")
+        );
         assert!(diags.iter().any(|d| {
-            d.code == "undeclared_capability" && d.path == "contributions[0].requiredCapabilities[0]"
+            d.code == "undeclared_capability"
+                && d.path == "contributions[0].requiredCapabilities[0]"
         }));
         assert!(diags.iter().any(|d| {
             d.code == "invalid_setting_default" && d.path == "settingsSchema[0].default"
@@ -338,9 +346,11 @@ mod tests {
             }
         ]);
         let kb_diags = validate_keybinds_json(&kb, &bad_manifest);
-        assert!(kb_diags.iter().any(|d| {
-            d.code == "invalid_keybind_key" && d.path == "keybinds[0].default.key"
-        }));
+        assert!(
+            kb_diags.iter().any(|d| {
+                d.code == "invalid_keybind_key" && d.path == "keybinds[0].default.key"
+            })
+        );
 
         let smoke = smoke_test_native_plugin::<CounterPlugin>("example.counter");
         assert!(smoke.all_passed(), "smoke failed: {smoke:?}");
@@ -356,7 +366,11 @@ mod tests {
             let path = contract_root().join(rel);
             if std::env::var_os("GDK_UPDATE_CONTRACTS").is_some() {
                 fs::create_dir_all(path.parent().unwrap()).unwrap();
-                fs::write(&path, serde_json::to_string_pretty(&expected).unwrap() + "\n").unwrap();
+                fs::write(
+                    &path,
+                    serde_json::to_string_pretty(&expected).unwrap() + "\n",
+                )
+                .unwrap();
             }
             let actual: Value = serde_json::from_slice(&fs::read(&path).expect("read ref file"))
                 .expect("parse ref json");
@@ -406,7 +420,10 @@ mod tests {
             deep = ui::column([deep]);
         }
         let deep_out = Output::tab("deep", "Deep", deep);
-        assert_eq!(validate_output(&deep_out).unwrap_err().code, "tree_too_deep");
+        assert_eq!(
+            validate_output(&deep_out).unwrap_err().code,
+            "tree_too_deep"
+        );
 
         // Declarative runtime rejected for regular plugin kind
         let mut bad_rt = bad_version.clone();

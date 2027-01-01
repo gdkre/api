@@ -516,10 +516,7 @@ pub fn decode_base64(input: &str) -> std::option::Option<Vec<u8>> {
             _ => None,
         }
     }
-    let clean: Vec<u8> = input
-        .bytes()
-        .filter(|b| !b.is_ascii_whitespace())
-        .collect();
+    let clean: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if !clean.len().is_multiple_of(4) {
         return None;
     }
@@ -574,7 +571,11 @@ mod tests {
             "====",
             "AA=A",
         ] {
-            assert_eq!(decode_base64(invalid), None, "expected None for {invalid:?}");
+            assert_eq!(
+                decode_base64(invalid),
+                None,
+                "expected None for {invalid:?}"
+            );
         }
     }
 }

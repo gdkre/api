@@ -49,7 +49,10 @@ fn main() -> ExitCode {
             Ok(manifest) => {
                 let diags = validate_manifest_detailed(&manifest);
                 if diags.is_empty() {
-                    println!("OK: '{}' ({}) passed all schema & capability checks.", manifest.id, manifest.version);
+                    println!(
+                        "OK: '{}' ({}) passed all schema & capability checks.",
+                        manifest.id, manifest.version
+                    );
                     return ExitCode::SUCCESS;
                 }
                 for d in &diags {

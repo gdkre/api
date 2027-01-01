@@ -1155,12 +1155,40 @@ mod tests {
     #[test]
     fn span_slice_and_str_handle_valid_oob_overflow_and_invalid_utf8() {
         let arena = b"hello\xffworld";
-        assert_eq!(Span { offset: 0, length: 5 }.slice(arena), b"hello");
-        assert_eq!(Span { offset: 0, length: 5 }.str(arena), "hello");
+        assert_eq!(
+            Span {
+                offset: 0,
+                length: 5
+            }
+            .slice(arena),
+            b"hello"
+        );
+        assert_eq!(
+            Span {
+                offset: 0,
+                length: 5
+            }
+            .str(arena),
+            "hello"
+        );
 
         // Out-of-bounds returns empty slice/str without panicking.
-        assert_eq!(Span { offset: 8, length: 10 }.slice(arena), b"");
-        assert_eq!(Span { offset: 100, length: 1 }.str(arena), "");
+        assert_eq!(
+            Span {
+                offset: 8,
+                length: 10
+            }
+            .slice(arena),
+            b""
+        );
+        assert_eq!(
+            Span {
+                offset: 100,
+                length: 1
+            }
+            .str(arena),
+            ""
+        );
 
         // Saturating overflow returns empty slice/str without panicking.
         assert_eq!(
@@ -1173,7 +1201,10 @@ mod tests {
         );
 
         // Invalid UTF-8 bytes remain accessible via slice() and yield "" via str().
-        let bad = Span { offset: 5, length: 1 };
+        let bad = Span {
+            offset: 5,
+            length: 1,
+        };
         assert_eq!(bad.slice(arena), &[0xff]);
         assert_eq!(bad.str(arena), "");
     }

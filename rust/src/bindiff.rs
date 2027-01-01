@@ -163,7 +163,11 @@ impl DiffClient {
     }
 
     /// Invoke any `diff.*` RPC method with a JSON argument object and decode the JSON response.
-    pub fn call_json(&self, method: &str, args: &serde_json::Value) -> crate::Result<serde_json::Value> {
+    pub fn call_json(
+        &self,
+        method: &str,
+        args: &serde_json::Value,
+    ) -> crate::Result<serde_json::Value> {
         let Some(call_fn) = self.vtable.diff_call else {
             return Err(crate::Error::Unsupported);
         };
@@ -225,10 +229,16 @@ impl DiffClient {
     ) -> crate::Result<serde_json::Value> {
         let mut req = serde_json::Map::new();
         if let Some(p) = project_path {
-            req.insert("projectPath".to_owned(), serde_json::Value::String(p.to_owned()));
+            req.insert(
+                "projectPath".to_owned(),
+                serde_json::Value::String(p.to_owned()),
+            );
         }
         if let Some(l) = lineage_id {
-            req.insert("lineageId".to_owned(), serde_json::Value::String(l.to_owned()));
+            req.insert(
+                "lineageId".to_owned(),
+                serde_json::Value::String(l.to_owned()),
+            );
         }
         self.call_json("diff.list_versions", &serde_json::Value::Object(req))
     }

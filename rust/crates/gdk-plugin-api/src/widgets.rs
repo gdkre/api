@@ -1296,11 +1296,7 @@ pub struct Output {
     pub progress: Option<RequestProgress>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<PluginErrorInfo>,
-    #[serde(
-        default,
-        skip_serializing_if = "Vec::is_empty",
-        rename = "rowPatches"
-    )]
+    #[serde(default, skip_serializing_if = "Vec::is_empty", rename = "rowPatches")]
     pub row_patches: Vec<RowPatch>,
     #[serde(
         default,
@@ -1310,11 +1306,7 @@ pub struct Output {
     pub analysis_output: Option<AnalysisOutputResponse>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revision: Option<u64>,
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        rename = "requestId"
-    )]
+    #[serde(default, skip_serializing_if = "Option::is_none", rename = "requestId")]
     pub request_id: Option<String>,
 }
 

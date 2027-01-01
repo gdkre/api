@@ -58,11 +58,9 @@ impl NativePlugin for ComponentGalleryPlugin {
                 .as_ref()
                 .map_or("comfortable", |t| t.density.as_str())
         });
-        let theme_palette = state["theme"].as_str().unwrap_or_else(|| {
-            ctx.theme
-                .as_ref()
-                .map_or("default", |t| t.palette.as_str())
-        });
+        let theme_palette = state["theme"]
+            .as_str()
+            .unwrap_or_else(|| ctx.theme.as_ref().map_or("default", |t| t.palette.as_str()));
         let clicks = state["clicks"].as_u64().unwrap_or(0);
 
         let entries = Self::filtered_entries(query, category);
@@ -106,12 +104,7 @@ impl NativePlugin for ComponentGalleryPlugin {
                     ["compact", "comfortable", "spacious"],
                     density,
                 ),
-                ui::select(
-                    "theme",
-                    "theme",
-                    ["default"],
-                    theme_palette,
-                ),
+                ui::select("theme", "theme", ["default"], theme_palette),
                 ui::button("inc_demo", format!("counter: {clicks}")),
             ],
         );
@@ -171,71 +164,69 @@ impl NativePlugin for ComponentGalleryPlugin {
             let info = ui::inspector(
                 "component-meta",
                 spec.id,
-                [
-                    InspectorSection {
-                        id: "contract".into(),
-                        title: "Contract".into(),
-                        collapsed: false,
-                        fields: vec![
-                            InspectorField {
-                                label: "node kind".into(),
-                                value: spec.node_kind.into(),
-                                type_name: Some("serde tag".into()),
-                                address: None,
-                                tone: TextTone::Accent,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "builder".into(),
-                                value: spec.builder.into(),
-                                type_name: Some("fn".into()),
-                                address: None,
-                                tone: TextTone::Symbol,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "host primitive".into(),
-                                value: spec.host_component.into(),
-                                type_name: None,
-                                address: None,
-                                tone: TextTone::Muted,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "a11y role".into(),
-                                value: spec.a11y_role.into(),
-                                type_name: None,
-                                address: None,
-                                tone: TextTone::Success,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "keyboard".into(),
-                                value: spec.keyboard.into(),
-                                type_name: None,
-                                address: None,
-                                tone: TextTone::Default,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "theme roles".into(),
-                                value: spec.theme_roles.join(", "),
-                                type_name: None,
-                                address: None,
-                                tone: TextTone::Info,
-                                action: None,
-                            },
-                            InspectorField {
-                                label: "preview".into(),
-                                value: format!("{density} / {theme_palette}"),
-                                type_name: None,
-                                address: None,
-                                tone: TextTone::Muted,
-                                action: None,
-                            },
-                        ],
-                    },
-                ],
+                [InspectorSection {
+                    id: "contract".into(),
+                    title: "Contract".into(),
+                    collapsed: false,
+                    fields: vec![
+                        InspectorField {
+                            label: "node kind".into(),
+                            value: spec.node_kind.into(),
+                            type_name: Some("serde tag".into()),
+                            address: None,
+                            tone: TextTone::Accent,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "builder".into(),
+                            value: spec.builder.into(),
+                            type_name: Some("fn".into()),
+                            address: None,
+                            tone: TextTone::Symbol,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "host primitive".into(),
+                            value: spec.host_component.into(),
+                            type_name: None,
+                            address: None,
+                            tone: TextTone::Muted,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "a11y role".into(),
+                            value: spec.a11y_role.into(),
+                            type_name: None,
+                            address: None,
+                            tone: TextTone::Success,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "keyboard".into(),
+                            value: spec.keyboard.into(),
+                            type_name: None,
+                            address: None,
+                            tone: TextTone::Default,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "theme roles".into(),
+                            value: spec.theme_roles.join(", "),
+                            type_name: None,
+                            address: None,
+                            tone: TextTone::Info,
+                            action: None,
+                        },
+                        InspectorField {
+                            label: "preview".into(),
+                            value: format!("{density} / {theme_palette}"),
+                            type_name: None,
+                            address: None,
+                            tone: TextTone::Muted,
+                            action: None,
+                        },
+                    ],
+                }],
             );
 
             let props_table = if props_rows.is_empty() {
@@ -279,10 +270,7 @@ impl NativePlugin for ComponentGalleryPlugin {
                 scroll_id: None,
             };
 
-            ui::scroll_area(
-                "gallery-detail",
-                [preview, info, props_table],
-            )
+            ui::scroll_area("gallery-detail", [preview, info, props_table])
         } else {
             ui::state_notice(
                 StateNoticeKind::Empty,
@@ -359,12 +347,7 @@ impl NativePlugin for ComponentGalleryPlugin {
         self.render(&action.context, state)
     }
 
-    fn on_ui_event(
-        &mut self,
-        event: &UiEvent,
-        ctx: &Context,
-        state: &mut Value,
-    ) -> Result<Output> {
+    fn on_ui_event(&mut self, event: &UiEvent, ctx: &Context, state: &mut Value) -> Result<Output> {
         let mut next = state.as_object().cloned().unwrap_or_default();
         match event {
             UiEvent::InputChange { value, .. } => {

@@ -271,7 +271,12 @@ pub fn code_view(
 }
 
 /// Selectable mode, scope, or filter pill button.
-pub fn pill(action: impl Into<String>, label: impl Into<String>, active: bool, compact: bool) -> Node {
+pub fn pill(
+    action: impl Into<String>,
+    label: impl Into<String>,
+    active: bool,
+    compact: bool,
+) -> Node {
     Node::Pill {
         action: action.into(),
         action_value: None,
@@ -441,10 +446,7 @@ pub fn menu_button(
 }
 
 /// Virtualized disclosure tree with stable node keys.
-pub fn tree(
-    id: impl Into<String>,
-    nodes: impl IntoIterator<Item = TreeNodeItem>,
-) -> Node {
+pub fn tree(id: impl Into<String>, nodes: impl IntoIterator<Item = TreeNodeItem>) -> Node {
     Node::Tree {
         id: id.into(),
         nodes: nodes.into_iter().collect(),
@@ -465,7 +467,11 @@ pub fn virtual_table(spec: VirtualTableSpec) -> Node {
 }
 
 /// Convenience helper for one column in a [`VirtualTableSpec`].
-pub fn virtual_column(id: impl Into<String>, label: impl Into<String>, width: f32) -> VirtualColumnSpec {
+pub fn virtual_column(
+    id: impl Into<String>,
+    label: impl Into<String>,
+    width: f32,
+) -> VirtualColumnSpec {
     VirtualColumnSpec {
         id: id.into(),
         label: label.into(),
@@ -554,10 +560,7 @@ pub fn state_notice(
 }
 
 /// Explicit scrollable viewport container.
-pub fn scroll_area(
-    scroll_id: impl Into<String>,
-    children: impl IntoIterator<Item = Node>,
-) -> Node {
+pub fn scroll_area(scroll_id: impl Into<String>, children: impl IntoIterator<Item = Node>) -> Node {
     Node::ScrollArea {
         scroll_id: scroll_id.into(),
         horizontal: false,

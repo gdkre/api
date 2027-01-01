@@ -28,7 +28,9 @@ pub enum PluginKind {
 }
 
 impl PluginKind {
-    fn is_plugin(&self) -> bool { *self == Self::Plugin }
+    fn is_plugin(&self) -> bool {
+        *self == Self::Plugin
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -304,12 +306,7 @@ pub trait NativePlugin: Default {
 
     /// Handle per-instance lifecycle transitions (`Create`, `Activate`, `Move`, `Hide`,
     /// `Restore`, `Refresh`, `Suspend`, `Cancel`, `Dispose`).
-    fn on_lifecycle(
-        &mut self,
-        event: Event,
-        ctx: &Context,
-        state: &mut Value,
-    ) -> Result<Output> {
+    fn on_lifecycle(&mut self, event: Event, ctx: &Context, state: &mut Value) -> Result<Output> {
         match event {
             Event::Create | Event::Activate | Event::Restore | Event::Refresh => {
                 self.render(ctx, state)

@@ -108,7 +108,10 @@ mod tests {
         assert_eq!(managed_extent(b""), None);
         assert_eq!(managed_extent(b"MZ"), None);
         assert_eq!(managed_extent(b"NOT_A_PE_FILE"), None);
-        assert_eq!(managed_extent(&build_synthetic_pe32_cli(false, 0x2000)), None);
+        assert_eq!(
+            managed_extent(&build_synthetic_pe32_cli(false, 0x2000)),
+            None
+        );
         assert_eq!(
             managed_extent(&build_synthetic_pe32_cli(true, u32::MAX)),
             None

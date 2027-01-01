@@ -893,9 +893,7 @@ mod session_ffi {
         /// Create or attach to a collaboration session through the loaded `gdk_backend`.
         pub fn open(config: CollaborationSessionConfig) -> Result<Self> {
             let vtable = load_default()?;
-            let new_fn = vtable
-                .collaboration_session_new
-                .ok_or(Error::Unsupported)?;
+            let new_fn = vtable.collaboration_session_new.ok_or(Error::Unsupported)?;
             let json = serde_json::to_vec(&config).map_err(|_| Error::InvalidRequest)?;
             let mut raw = std::ptr::null_mut();
             check(unsafe { new_fn(ffi::Bytes::new(&json), &mut raw) })?;

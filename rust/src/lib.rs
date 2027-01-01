@@ -60,12 +60,12 @@ pub use agent::{
     SwarmLaunchRequest, SwarmPartitionStrategy, SwarmRunHandle, ThreadControlAction,
     ThreadLaunchOptions,
 };
+#[cfg(any(feature = "native", feature = "link-time"))]
+pub use bindiff::DiffClient;
 pub use bindiff::{
     BinaryDiffOptions, BinaryDiffReport, CfgBlockDiffItem, CfgBlockDiffStatus, DiffCfgEdgeKind,
     DiffStatus, FunctionCfgDiff, FunctionDiffMatch, PluginRecoveryAnchor, RecoveredNameEntry,
 };
-#[cfg(any(feature = "native", feature = "link-time"))]
-pub use bindiff::DiffClient;
 pub use config::{EngineConfig, StorageMode};
 pub use disassembly::Instruction;
 pub use ffi::{
@@ -207,7 +207,9 @@ impl std::fmt::Display for Error {
             Self::CloudUnavailable => "Cloud service is unavailable",
             Self::LimitExceeded => "API limit exceeded",
             Self::Unsupported => "Operation is not supported",
-            Self::SupervisorUnavailable => "Supervisor backend is not included in this build of GDK",
+            Self::SupervisorUnavailable => {
+                "Supervisor backend is not included in this build of GDK"
+            }
         })
     }
 }
@@ -604,7 +606,10 @@ mod tests {
             Ok(())
         );
         for bad_page in [
-            Page { offset: 0, limit: 0 },
+            Page {
+                offset: 0,
+                limit: 0,
+            },
             Page {
                 offset: 0,
                 limit: MAX_PAGE + 1,
@@ -666,16 +671,17 @@ mod tests {
                 prompt: " ".into(),
                 address: 0x1000,
             },
-            Operation::PluginDataRead {
-                path: "  ".into(),
-            },
+            Operation::PluginDataRead { path: "  ".into() },
             Operation::PluginDataWrite {
                 path: "ok.json".into(),
                 content_base64: "AA\0==".into(),
             },
             Operation::Data {
                 kind: Some("k".repeat(65)),
-                page: Page { offset: 0, limit: 1 },
+                page: Page {
+                    offset: 0,
+                    limit: 1,
+                },
             },
         ] {
             assert_eq!(

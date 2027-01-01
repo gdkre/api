@@ -139,7 +139,9 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
                 "id",
                 format!("invalid plugin id '{}'", manifest.id),
             )
-            .with_suggestion("use reverse-DNS ASCII matching [A-Za-z0-9._-]+, e.g. example.my-plugin"),
+            .with_suggestion(
+                "use reverse-DNS ASCII matching [A-Za-z0-9._-]+, e.g. example.my-plugin",
+            ),
         );
     } else if manifest.id.starts_with("gdk.") {
         diags.push(
@@ -148,7 +150,9 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
                 "id",
                 format!("plugin id '{}' uses reserved 'gdk.' namespace", manifest.id),
             )
-            .with_suggestion("use your publisher namespace such as '<username>.*' (or 'example.*' locally)"),
+            .with_suggestion(
+                "use your publisher namespace such as '<username>.*' (or 'example.*' locally)",
+            ),
         );
     }
 
@@ -198,7 +202,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
         diags.push(ValidationDiagnostic::error(
             "invalid_entry_path",
             "entry",
-            format!("entry '{}' must be a relative path contained inside the plugin folder", manifest.entry),
+            format!(
+                "entry '{}' must be a relative path contained inside the plugin folder",
+                manifest.entry
+            ),
         ));
     }
 
@@ -238,7 +245,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
             diags.push(ValidationDiagnostic::error(
                 "invalid_contribution_label",
                 format!("{base}.label"),
-                format!("contribution '{}' label must be 1..=80 non-blank bytes", contrib.id),
+                format!(
+                    "contribution '{}' label must be 1..=80 non-blank bytes",
+                    contrib.id
+                ),
             ));
         }
         for (cidx, cap) in contrib.required_capabilities.iter().enumerate() {
@@ -261,7 +271,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
                 diags.push(ValidationDiagnostic::error(
                     "empty_replace_target",
                     format!("{base}.placement.target"),
-                    format!("replace placement on '{}' requires a non-empty target ID", contrib.id),
+                    format!(
+                        "replace placement on '{}' requires a non-empty target ID",
+                        contrib.id
+                    ),
                 ));
             } else if !contrib.point.allows_user_replacement() {
                 diags.push(
@@ -303,7 +316,9 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
                         contrib.point.as_id()
                     ),
                 )
-                .with_suggestion("provide column { id, label, defaultWidth, sortable, alignRight }"),
+                .with_suggestion(
+                    "provide column { id, label, defaultWidth, sortable, alignRight }",
+                ),
             );
         }
     }
@@ -339,7 +354,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
             diags.push(ValidationDiagnostic::error(
                 "invalid_setting_label",
                 format!("{base}.label"),
-                format!("setting '{}' label must be 1..=120 non-blank bytes", setting.key),
+                format!(
+                    "setting '{}' label must be 1..=120 non-blank bytes",
+                    setting.key
+                ),
             ));
         }
         if !setting.validate_default() {
@@ -447,7 +465,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
             diags.push(ValidationDiagnostic::error(
                 "invalid_analysis_output_name",
                 format!("{base}.displayName"),
-                format!("analysis output '{}' displayName must be 1..=64 bytes", out.id),
+                format!(
+                    "analysis output '{}' displayName must be 1..=64 bytes",
+                    out.id
+                ),
             ));
         }
         if out.supported_presentations.is_empty() {
@@ -481,7 +502,10 @@ pub fn validate_manifest_detailed(manifest: &Manifest) -> Vec<ValidationDiagnost
                 ValidationDiagnostic::warning(
                     "unspecified_required_data",
                     format!("{base}.requiredData"),
-                    format!("analysis output '{}' declares no requiredData layers", out.id),
+                    format!(
+                        "analysis output '{}' declares no requiredData layers",
+                        out.id
+                    ),
                 )
                 .with_suggestion("list required engine layers such as disassembly or controlFlow"),
             );
@@ -544,7 +568,10 @@ fn validate_cli_metadata(manifest: &Manifest, diags: &mut Vec<ValidationDiagnost
                     ValidationDiagnostic::error(
                         "invalid_cli_method_alias",
                         format!("{base}.aliases[{aidx}]"),
-                        format!("invalid CLI method alias '{alias}' for tool '{}'", tool.name),
+                        format!(
+                            "invalid CLI method alias '{alias}' for tool '{}'",
+                            tool.name
+                        ),
                     )
                     .with_suggestion("use lowercase ASCII matching [a-z0-9][a-z0-9_-]*"),
                 );
@@ -593,7 +620,10 @@ pub fn check_capabilities(manifest: &Manifest) -> Vec<ValidationDiagnostic> {
         diags.push(ValidationDiagnostic::error(
             "too_many_capabilities",
             "capabilities",
-            format!("declared {} capabilities (max 16)", manifest.capabilities.len()),
+            format!(
+                "declared {} capabilities (max 16)",
+                manifest.capabilities.len()
+            ),
         ));
     }
     let mut seen = HashSet::new();
@@ -825,8 +855,20 @@ fn validate_node_detailed(
             }
         }
         Node::Split { first, second, .. } | Node::SplitPane { first, second, .. } => {
-            validate_node_detailed(first, &format!("{path}.first"), depth + 1, node_count, diags);
-            validate_node_detailed(second, &format!("{path}.second"), depth + 1, node_count, diags);
+            validate_node_detailed(
+                first,
+                &format!("{path}.first"),
+                depth + 1,
+                node_count,
+                diags,
+            );
+            validate_node_detailed(
+                second,
+                &format!("{path}.second"),
+                depth + 1,
+                node_count,
+                diags,
+            );
         }
         Node::Tabs { tabs, trailing, .. } => {
             let mut tab_ids = HashSet::new();
@@ -875,7 +917,10 @@ fn validate_node_detailed(
                 diags.push(ValidationDiagnostic::error(
                     "table_too_large",
                     format!("{path}.rows"),
-                    format!("table row count {} exceeds max {MAX_TABLE_ROWS_PER_PAYLOAD}", rows.len()),
+                    format!(
+                        "table row count {} exceeds max {MAX_TABLE_ROWS_PER_PAYLOAD}",
+                        rows.len()
+                    ),
                 ));
             }
             if !row_keys.is_empty() && row_keys.len() != rows.len() {
@@ -1014,12 +1059,24 @@ fn collect_node_stats(
         | Node::PickerChip { action, .. } => {
             actions.insert(action.clone());
         }
-        Node::Input { on_change_action, .. }
-        | Node::Checkbox { on_change_action, .. }
-        | Node::SearchInput { on_change_action, .. }
-        | Node::Switch { on_change_action, .. }
-        | Node::RadioGroup { on_change_action, .. }
-        | Node::TextArea { on_change_action, .. } => {
+        Node::Input {
+            on_change_action, ..
+        }
+        | Node::Checkbox {
+            on_change_action, ..
+        }
+        | Node::SearchInput {
+            on_change_action, ..
+        }
+        | Node::Switch {
+            on_change_action, ..
+        }
+        | Node::RadioGroup {
+            on_change_action, ..
+        }
+        | Node::TextArea {
+            on_change_action, ..
+        } => {
             if let Some(a) = on_change_action {
                 actions.insert(a.clone());
             }
@@ -1033,7 +1090,15 @@ fn collect_node_stats(
                 actions.insert(a.clone());
             }
             for c in children {
-                collect_node_stats(c, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    c,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
         }
         Node::MenuButton { items, .. } => {
@@ -1051,7 +1116,15 @@ fn collect_node_stats(
         | Node::Form { children, .. }
         | Node::ScrollArea { children, .. } => {
             for c in children {
-                collect_node_stats(c, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    c,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
         }
         Node::Dialog {
@@ -1067,17 +1140,49 @@ fn collect_node_stats(
                 actions.insert(a.clone());
             }
             for c in body {
-                collect_node_stats(c, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    c,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
         }
         Node::HeaderBar { left, right } => {
             for c in left.iter().chain(right.iter()) {
-                collect_node_stats(c, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    c,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
         }
         Node::Split { first, second, .. } | Node::SplitPane { first, second, .. } => {
-            collect_node_stats(first, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
-            collect_node_stats(second, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+            collect_node_stats(
+                first,
+                depth + 1,
+                total_nodes,
+                max_depth,
+                kind_counts,
+                actions,
+                virtual_tables,
+            );
+            collect_node_stats(
+                second,
+                depth + 1,
+                total_nodes,
+                max_depth,
+                kind_counts,
+                actions,
+                virtual_tables,
+            );
         }
         Node::Tabs {
             tabs,
@@ -1089,14 +1194,38 @@ fn collect_node_stats(
                 actions.insert(a.clone());
             }
             for tab in tabs {
-                collect_node_stats(&tab.content, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    &tab.content,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
             for c in trailing {
-                collect_node_stats(c, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+                collect_node_stats(
+                    c,
+                    depth + 1,
+                    total_nodes,
+                    max_depth,
+                    kind_counts,
+                    actions,
+                    virtual_tables,
+                );
             }
         }
         Node::FormField { control, .. } => {
-            collect_node_stats(control, depth + 1, total_nodes, max_depth, kind_counts, actions, virtual_tables);
+            collect_node_stats(
+                control,
+                depth + 1,
+                total_nodes,
+                max_depth,
+                kind_counts,
+                actions,
+                virtual_tables,
+            );
         }
         Node::VirtualTable { spec } => {
             virtual_tables.push(spec.table_id.clone());
@@ -1246,7 +1375,10 @@ pub fn smoke_test_native_plugin<P: NativePlugin>(plugin_id: &str) -> SmokeTestRe
                 name: "missing_context_load".into(),
                 passed: ok,
                 detail: if ok {
-                    format!("rendered {} widget(s) with empty context", out.widgets.len())
+                    format!(
+                        "rendered {} widget(s) with empty context",
+                        out.widgets.len()
+                    )
                 } else {
                     "output failed schema validation".into()
                 },

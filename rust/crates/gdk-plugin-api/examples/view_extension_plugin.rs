@@ -177,7 +177,11 @@ impl NativePlugin for ViewExtensionPlugin {
 
         let main = ui::column([
             ui::header_bar(
-                [ui::styled_text("View Extension Demo", TextTone::Bright, Some(13.0))],
+                [ui::styled_text(
+                    "View Extension Demo",
+                    TextTone::Bright,
+                    Some(13.0),
+                )],
                 [ui::badge_with_tone(
                     if replacement_enabled {
                         "replacement selected"
@@ -266,12 +270,7 @@ impl NativePlugin for ViewExtensionPlugin {
         Ok(out)
     }
 
-    fn on_lifecycle(
-        &mut self,
-        event: Event,
-        ctx: &Context,
-        state: &mut Value,
-    ) -> Result<Output> {
+    fn on_lifecycle(&mut self, event: Event, ctx: &Context, state: &mut Value) -> Result<Output> {
         if event == Event::Dispose {
             // Ensure disabling/disposing cleanly resets replacement state so host restores built-in view.
             *state = json!({

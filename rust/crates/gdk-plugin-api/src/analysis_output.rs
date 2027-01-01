@@ -451,10 +451,7 @@ pub struct AnalysisOutputResponse {
 }
 
 impl AnalysisOutputResponse {
-    pub fn ready_mapped(
-        req: &AnalysisOutputRequest,
-        document: MappedOutputDocument,
-    ) -> Self {
+    pub fn ready_mapped(req: &AnalysisOutputRequest, document: MappedOutputDocument) -> Self {
         Self {
             request_id: req.request_id.clone(),
             output_id: req.output_id.clone(),

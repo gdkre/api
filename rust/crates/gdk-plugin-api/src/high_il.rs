@@ -236,12 +236,15 @@ impl HighIlType {
                 variadic,
                 ..
             } => {
-                let mut params: Vec<String> =
-                    parameters.iter().map(Self::display_name).collect();
+                let mut params: Vec<String> = parameters.iter().map(Self::display_name).collect();
                 if *variadic {
                     params.push("...".into());
                 }
-                format!("fn({}) -> {}", params.join(", "), return_type.display_name())
+                format!(
+                    "fn({}) -> {}",
+                    params.join(", "),
+                    return_type.display_name()
+                )
             }
         }
     }
@@ -276,9 +279,9 @@ impl HighIlTypeDef {
     #[must_use]
     pub fn name(&self) -> &str {
         match self {
-            Self::Struct { name, .. }
-            | Self::Enum { name, .. }
-            | Self::Alias { name, .. } => name.as_str(),
+            Self::Struct { name, .. } | Self::Enum { name, .. } | Self::Alias { name, .. } => {
+                name.as_str()
+            }
         }
     }
 }

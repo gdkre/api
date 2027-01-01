@@ -78,7 +78,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             host_component: "layout.flex_row",
             category: ComponentCategory::Layout,
             builder: "ui::row",
-            properties: vec![prop("children", "Vec<Node>", true, "Horizontal child nodes.")],
+            properties: vec![prop(
+                "children",
+                "Vec<Node>",
+                true,
+                "Horizontal child nodes.",
+            )],
             events: vec![],
             keyboard: "Delegates focus order left-to-right.",
             theme_roles: vec!["spacing"],
@@ -133,7 +138,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Layout,
             builder: "ui::scroll_area",
             properties: vec![
-                prop("scrollId", "String", true, "Persistent scroll state identifier."),
+                prop(
+                    "scrollId",
+                    "String",
+                    true,
+                    "Persistent scroll state identifier.",
+                ),
                 prop("horizontal", "bool", false, "Enable horizontal scrolling."),
                 prop("children", "Vec<Node>", true, "Scrollable children."),
             ],
@@ -150,8 +160,18 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Layout,
             builder: "ui::hsplit",
             properties: vec![
-                prop("direction", "SplitDirection", true, "Horizontal or vertical axis."),
-                prop("ratio", "Option<f32>", false, "Initial split proportion (0.1..=0.9)."),
+                prop(
+                    "direction",
+                    "SplitDirection",
+                    true,
+                    "Horizontal or vertical axis.",
+                ),
+                prop(
+                    "ratio",
+                    "Option<f32>",
+                    false,
+                    "Initial split proportion (0.1..=0.9).",
+                ),
                 prop("first", "Node", true, "First child pane."),
                 prop("second", "Node", true, "Second child pane."),
             ],
@@ -184,7 +204,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("active", "Option<String>", false, "Active tab identifier."),
                 prop("tabs", "Vec<TabItem>", true, "Tab panes."),
-                prop("onChangeAction", "Option<String>", false, "Action fired on tab switch."),
+                prop(
+                    "onChangeAction",
+                    "Option<String>",
+                    false,
+                    "Action fired on tab switch.",
+                ),
             ],
             events: vec!["tabChange"],
             keyboard: "Left/Right/Home/End move tab focus; Enter/Space activates.",
@@ -257,7 +282,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
                 prop("name", "String", true, "Phosphor icon name."),
                 prop("size", "Option<f32>", false, "Logical pixel size."),
                 prop("tone", "TextTone", false, "Semantic tint role."),
-                prop("a11yName", "Option<String>", false, "Accessible icon description."),
+                prop(
+                    "a11yName",
+                    "Option<String>",
+                    false,
+                    "Accessible icon description.",
+                ),
             ],
             events: vec![],
             keyboard: "Decorative unless paired with an action.",
@@ -273,7 +303,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Actions,
             builder: "ui::button",
             properties: vec![
-                prop("action", "String", true, "Action identifier dispatched on activation."),
+                prop(
+                    "action",
+                    "String",
+                    true,
+                    "Action identifier dispatched on activation.",
+                ),
                 prop("label", "String", true, "Button caption."),
                 prop("primary", "bool", false, "Primary accent appearance."),
                 prop("danger", "bool", false, "Destructive/error appearance."),
@@ -294,7 +329,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("action", "String", true, "Action identifier."),
                 prop("icon", "String", true, "Phosphor icon name."),
-                prop("tooltip", "Option<String>", false, "Accessible label & tooltip."),
+                prop(
+                    "tooltip",
+                    "Option<String>",
+                    false,
+                    "Accessible label & tooltip.",
+                ),
                 prop("active", "bool", false, "Selected/toggled state."),
                 prop("disabled", "bool", false, "Unavailable state."),
             ],
@@ -313,7 +353,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("id", "String", true, "Menu button identifier."),
                 prop("label", "String", true, "Trigger caption."),
-                prop("items", "Vec<MenuActionItem>", true, "Menu entries and nested submenus."),
+                prop(
+                    "items",
+                    "Vec<MenuActionItem>",
+                    true,
+                    "Menu entries and nested submenus.",
+                ),
             ],
             events: vec!["click", "menuAction"],
             keyboard: "Enter/Down opens; Up/Down/Left/Right navigate submenus; Escape closes.",
@@ -347,7 +392,13 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Enter, Space, Right (expand), Left (collapse).",
             theme_roles: vec!["text", "muted", "row_hover"],
             a11y_role: "button",
-            example: ui::disclosure("details", "advanced options", true, Some("toggle".into()), [ui::text("body")]),
+            example: ui::disclosure(
+                "details",
+                "advanced options",
+                true,
+                Some("toggle".into()),
+                [ui::text("body")],
+            ),
         },
         // Inputs & Forms & Selectors
         ComponentSpec {
@@ -378,13 +429,24 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
                 prop("id", "String", true, "State key."),
                 prop("label", "String", true, "Field label."),
                 prop("value", "String", false, "Multiline text value."),
-                prop("validationError", "Option<String>", false, "Inline error text."),
+                prop(
+                    "validationError",
+                    "Option<String>",
+                    false,
+                    "Inline error text.",
+                ),
             ],
             events: vec!["inputChange"],
             keyboard: "Multiline navigation, paste, selection, undo.",
             theme_roles: vec!["input", "border", "focus", "danger"],
             a11y_role: "textbox",
-            example: ui::text_area("notes", "notes", "line 1\nline 2", Some("add note".into()), Some(4)),
+            example: ui::text_area(
+                "notes",
+                "notes",
+                "line 1\nline 2",
+                Some("add note".into()),
+                Some(4),
+            ),
         },
         ComponentSpec {
             id: "input.search",
@@ -401,7 +463,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Ctrl+F focuses primary search; Escape clears/dismisses.",
             theme_roles: vec!["input", "focus", "muted"],
             a11y_role: "searchbox",
-            example: ui::search_input("filter", "", "filter symbols", Some("filter_changed".into())),
+            example: ui::search_input(
+                "filter",
+                "",
+                "filter symbols",
+                Some("filter_changed".into()),
+            ),
         },
         ComponentSpec {
             id: "input.checkbox",
@@ -453,7 +520,14 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Arrow keys switch active radio option.",
             theme_roles: vec!["accent", "text", "muted", "focus"],
             a11y_role: "radiogroup",
-            example: ui::radio_group("mode", "mode", ["listing", "graph"], "listing", true, Some("mode_changed".into())),
+            example: ui::radio_group(
+                "mode",
+                "mode",
+                ["listing", "graph"],
+                "listing",
+                true,
+                Some("mode_changed".into()),
+            ),
         },
         ComponentSpec {
             id: "input.select",
@@ -498,7 +572,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "ui::form",
             properties: vec![
                 prop("id", "String", true, "Form identifier."),
-                prop("submitAction", "Option<String>", false, "Action dispatched on submit."),
+                prop(
+                    "submitAction",
+                    "Option<String>",
+                    false,
+                    "Action dispatched on submit.",
+                ),
                 prop("children", "Vec<Node>", true, "Form fields and actions."),
             ],
             events: vec!["click"],
@@ -525,7 +604,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "ui::tree",
             properties: vec![
                 prop("id", "String", true, "Persistent tree identifier."),
-                prop("nodes", "Vec<TreeNodeItem>", true, "Flattened tree nodes with stable keys and depth."),
+                prop(
+                    "nodes",
+                    "Vec<TreeNodeItem>",
+                    true,
+                    "Flattened tree nodes with stable keys and depth.",
+                ),
                 prop("selectedKeys", "Vec<String>", false, "Selected node keys."),
             ],
             events: vec!["treeSelect", "treeToggle", "tableDoubleClick"],
@@ -551,12 +635,33 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::DataDisplay,
             builder: "ui::virtual_table",
             properties: vec![
-                prop("spec.tableId", "String", true, "Stable table ID for column persistence."),
-                prop("spec.columns", "Vec<VirtualColumnSpec>", true, "Resizable, reorderable, pinnable columns."),
+                prop(
+                    "spec.tableId",
+                    "String",
+                    true,
+                    "Stable table ID for column persistence.",
+                ),
+                prop(
+                    "spec.columns",
+                    "Vec<VirtualColumnSpec>",
+                    true,
+                    "Resizable, reorderable, pinnable columns.",
+                ),
                 prop("spec.rows", "Vec<Vec<String>>", true, "Visible row window."),
-                prop("spec.totalRows", "Option<usize>", false, "Total logical rows for range virtualization."),
+                prop(
+                    "spec.totalRows",
+                    "Option<usize>",
+                    false,
+                    "Total logical rows for range virtualization.",
+                ),
             ],
-            events: vec!["tableSelect", "tableDoubleClick", "tableSort", "tableRangeRequest", "contextMenu"],
+            events: vec![
+                "tableSelect",
+                "tableDoubleClick",
+                "tableSort",
+                "tableRangeRequest",
+                "contextMenu",
+            ],
             keyboard: "Up/Down/Shift+Click range select, Ctrl+A, Ctrl+C, Enter activate.",
             theme_roles: vec!["bg", "header", "row_hover", "selection", "text", "muted"],
             a11y_role: "grid",
@@ -647,7 +752,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             host_component: "shell.status_bar",
             category: ComponentCategory::Feedback,
             builder: "ui::status_bar",
-            properties: vec![prop("items", "Vec<String>", true, "Status segments separated by `|`.")],
+            properties: vec![prop(
+                "items",
+                "Vec<String>",
+                true,
+                "Status segments separated by `|`.",
+            )],
             events: vec![],
             keyboard: "Read-only status summary.",
             theme_roles: vec!["header", "muted", "text"],
@@ -670,7 +780,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Tab to action or dismiss button.",
             theme_roles: vec!["surface", "accent", "warning", "danger", "success"],
             a11y_role: "alert",
-            example: ui::notification("n1", "analysis ready", "12 functions updated", BadgeTone::Success),
+            example: ui::notification(
+                "n1",
+                "analysis ready",
+                "12 functions updated",
+                BadgeTone::Success,
+            ),
         },
         ComponentSpec {
             id: "feedback.state_notice",
@@ -679,7 +794,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Feedback,
             builder: "ui::state_notice",
             properties: vec![
-                prop("noticeKind", "StateNoticeKind", true, "Empty, Loading, or Error."),
+                prop(
+                    "noticeKind",
+                    "StateNoticeKind",
+                    true,
+                    "Empty, Loading, or Error.",
+                ),
                 prop("title", "String", true, "Primary state message."),
                 prop("detail", "Option<String>", false, "Supporting explanation."),
             ],
@@ -687,7 +807,11 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Enter/Space activates optional retry button.",
             theme_roles: vec!["bg", "muted", "danger", "accent"],
             a11y_role: "status",
-            example: ui::state_notice(StateNoticeKind::Empty, "no matches", Some("adjust filter".into())),
+            example: ui::state_notice(
+                StateNoticeKind::Empty,
+                "no matches",
+                Some("adjust filter".into()),
+            ),
         },
         // Domain surfaces
         ComponentSpec {
@@ -698,7 +822,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "ui::code_view",
             properties: vec![
                 prop("lines", "Vec<String>", true, "Monospace code lines."),
-                prop("language", "SyntaxLanguage", false, "Syntax highlighting language."),
+                prop(
+                    "language",
+                    "SyntaxLanguage",
+                    false,
+                    "Syntax highlighting language.",
+                ),
                 prop("lineNumbers", "bool", false, "Render line number gutter."),
             ],
             events: vec!["codeNavigate"],
@@ -730,7 +859,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
                 prop("id", "String", true, "Hex viewer identifier."),
                 prop("baseAddress", "u64", true, "Starting virtual address."),
                 prop("bytesHex", "String", true, "Hex-encoded byte buffer."),
-                prop("highlights", "Vec<HexHighlightRange>", false, "Semantic byte ranges."),
+                prop(
+                    "highlights",
+                    "Vec<HexHighlightRange>",
+                    false,
+                    "Semantic byte ranges.",
+                ),
             ],
             events: vec!["hexSelect", "codeNavigate"],
             keyboard: "Arrow/Page navigation, Ctrl+C copy bytes.",
@@ -821,7 +955,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("id", "String", true, "Inspector identifier."),
                 prop("title", "String", true, "Inspector heading."),
-                prop("sections", "Vec<InspectorSection>", true, "Collapsible field groups."),
+                prop(
+                    "sections",
+                    "Vec<InspectorSection>",
+                    true,
+                    "Collapsible field groups.",
+                ),
             ],
             events: vec!["click", "codeNavigate"],
             keyboard: "Enter on linked address jumps to target.",
@@ -853,7 +992,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "ui::transcript_block",
             properties: vec![
                 prop("id", "String", true, "Transcript item identifier."),
-                prop("role", "TranscriptRole", true, "User, Assistant, Tool, or System."),
+                prop(
+                    "role",
+                    "TranscriptRole",
+                    true,
+                    "User, Assistant, Tool, or System.",
+                ),
                 prop("title", "String", true, "Header label."),
                 prop("body", "String", true, "Message or tool output."),
             ],
@@ -861,7 +1005,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             keyboard: "Enter/Space toggles collapsible tool details; Ctrl+C copies.",
             theme_roles: vec!["surface", "text", "muted", "accent"],
             a11y_role: "article",
-            example: ui::transcript_block("msg-1", TranscriptRole::Tool, "disassemble", "0x401000: ret"),
+            example: ui::transcript_block(
+                "msg-1",
+                TranscriptRole::Tool,
+                "disassemble",
+                "0x401000: ret",
+            ),
         },
         // Additional shared public primitives ensuring 100% Node variant coverage
         ComponentSpec {
@@ -871,10 +1020,25 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Layout,
             builder: "Node::FlexRow",
             properties: vec![
-                prop("children", "Vec<Node>", true, "Child elements arranged horizontally."),
-                prop("justifyBetween", "bool", false, "Distribute children to opposite edges."),
+                prop(
+                    "children",
+                    "Vec<Node>",
+                    true,
+                    "Child elements arranged horizontally.",
+                ),
+                prop(
+                    "justifyBetween",
+                    "bool",
+                    false,
+                    "Distribute children to opposite edges.",
+                ),
                 prop("wrap", "bool", false, "Allow wrapping on narrow panes."),
-                prop("borderBottom", "bool", false, "Draw single bottom hairline divider."),
+                prop(
+                    "borderBottom",
+                    "bool",
+                    false,
+                    "Draw single bottom hairline divider.",
+                ),
             ],
             events: vec![],
             keyboard: "Delegates focus order left-to-right.",
@@ -899,8 +1063,18 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Layout,
             builder: "ui::center",
             properties: vec![
-                prop("children", "Vec<Node>", true, "Centered empty/landing nodes."),
-                prop("gap", "Option<f32>", false, "Vertical gap between children."),
+                prop(
+                    "children",
+                    "Vec<Node>",
+                    true,
+                    "Centered empty/landing nodes.",
+                ),
+                prop(
+                    "gap",
+                    "Option<f32>",
+                    false,
+                    "Vertical gap between children.",
+                ),
             ],
             events: vec![],
             keyboard: "Delegates focus to interactive actions inside.",
@@ -915,8 +1089,18 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Layout,
             builder: "ui::split_pane_fixed",
             properties: vec![
-                prop("firstWidth", "Option<f32>", false, "Fixed leading sidebar width in logical pixels."),
-                prop("ratio", "Option<f32>", false, "Proportional split fallback."),
+                prop(
+                    "firstWidth",
+                    "Option<f32>",
+                    false,
+                    "Fixed leading sidebar width in logical pixels.",
+                ),
+                prop(
+                    "ratio",
+                    "Option<f32>",
+                    false,
+                    "Proportional split fallback.",
+                ),
                 prop("first", "Node", true, "Leading pane."),
                 prop("second", "Node", true, "Trailing pane."),
             ],
@@ -935,8 +1119,18 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("text", "String", true, "Text content."),
                 prop("tone", "TextTone", false, "Semantic text tone."),
-                prop("size", "Option<f32>", false, "Logical pixel font size override."),
-                prop("language", "SyntaxLanguage", false, "Optional syntax highlighter."),
+                prop(
+                    "size",
+                    "Option<f32>",
+                    false,
+                    "Logical pixel font size override.",
+                ),
+                prop(
+                    "language",
+                    "SyntaxLanguage",
+                    false,
+                    "Optional syntax highlighter.",
+                ),
             ],
             events: vec![],
             keyboard: "Selectable with Ctrl+C copy.",
@@ -970,7 +1164,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "Node::SectionHeader",
             properties: vec![
                 prop("label", "String", true, "Section heading label."),
-                prop("count", "Option<usize>", false, "Optional trailing item count."),
+                prop(
+                    "count",
+                    "Option<usize>",
+                    false,
+                    "Optional trailing item count.",
+                ),
                 prop("collapsible", "bool", false, "Show disclosure chevron."),
                 prop("collapsed", "bool", false, "Collapsed state."),
             ],
@@ -994,7 +1193,12 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             category: ComponentCategory::Actions,
             builder: "Node::FilePickerButton",
             properties: vec![
-                prop("action", "String", true, "Action receiving selected file path."),
+                prop(
+                    "action",
+                    "String",
+                    true,
+                    "Action receiving selected file path.",
+                ),
                 prop("label", "String", true, "Button caption."),
                 prop("prompt", "Option<String>", false, "OS dialog prompt text."),
                 prop("disabled", "bool", false, "Disabled state."),
@@ -1039,8 +1243,18 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "ui::form_field",
             properties: vec![
                 prop("label", "String", true, "Field caption."),
-                prop("description", "Option<String>", false, "Helper text below label."),
-                prop("validationError", "Option<String>", false, "Inline validation message."),
+                prop(
+                    "description",
+                    "Option<String>",
+                    false,
+                    "Helper text below label.",
+                ),
+                prop(
+                    "validationError",
+                    "Option<String>",
+                    false,
+                    "Inline validation message.",
+                ),
                 prop("control", "Node", true, "Wrapped input control."),
             ],
             events: vec![],
@@ -1064,9 +1278,19 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
                 prop("columns", "Vec<String>", true, "Column header captions."),
                 prop("rows", "Vec<Vec<String>>", true, "Row cells."),
                 prop("rowKeys", "Vec<String>", false, "Stable selection keys."),
-                prop("contextMenu", "Vec<ContextMenuItem>", false, "Row context actions."),
+                prop(
+                    "contextMenu",
+                    "Vec<ContextMenuItem>",
+                    false,
+                    "Row context actions.",
+                ),
             ],
-            events: vec!["tableSelect", "tableDoubleClick", "tableSort", "contextMenu"],
+            events: vec![
+                "tableSelect",
+                "tableDoubleClick",
+                "tableSort",
+                "contextMenu",
+            ],
             keyboard: "Up/Down selects; Enter activates; Shift+F10 opens context menu.",
             theme_roles: vec!["bg", "header", "row_hover", "selection", "text"],
             a11y_role: "table",
@@ -1080,9 +1304,24 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             builder: "Node::ListRow",
             properties: vec![
                 prop("title", "String", true, "Primary row label."),
-                prop("subtitle", "Option<String>", false, "Optional secondary line."),
-                prop("badge", "Option<String>", false, "Optional trailing/inline tag."),
-                prop("selected", "bool", false, "Selection highlight with optional accent bar."),
+                prop(
+                    "subtitle",
+                    "Option<String>",
+                    false,
+                    "Optional secondary line.",
+                ),
+                prop(
+                    "badge",
+                    "Option<String>",
+                    false,
+                    "Optional trailing/inline tag.",
+                ),
+                prop(
+                    "selected",
+                    "bool",
+                    false,
+                    "Selection highlight with optional accent bar.",
+                ),
             ],
             events: vec!["click"],
             keyboard: "Enter/Space invokes row action.",
@@ -1140,13 +1379,22 @@ pub fn component_catalog() -> Vec<ComponentSpec> {
             properties: vec![
                 prop("text", "String", true, "Banner message."),
                 prop("tone", "BadgeTone", false, "Semantic tone."),
-                prop("dismissAction", "Option<String>", false, "Optional dismiss callback."),
+                prop(
+                    "dismissAction",
+                    "Option<String>",
+                    false,
+                    "Optional dismiss callback.",
+                ),
             ],
             events: vec!["click"],
             keyboard: "Tab focuses dismiss action when present.",
             theme_roles: vec!["surface", "accent", "warning", "danger", "success"],
             a11y_role: "alert",
-            example: ui::banner("Analysis snapshot updated", BadgeTone::Accent, Some("dismiss".into())),
+            example: ui::banner(
+                "Analysis snapshot updated",
+                BadgeTone::Accent,
+                Some("dismiss".into()),
+            ),
         },
     ]
 }
@@ -1189,7 +1437,9 @@ pub fn verify_catalog_integrity() -> Result<(), String> {
     }
     for kind in Node::ALL_KIND_NAMES {
         if !covered_kinds.contains(kind) {
-            return Err(format!("component catalog is missing Node variant '{kind}'"));
+            return Err(format!(
+                "component catalog is missing Node variant '{kind}'"
+            ));
         }
     }
     Ok(())

@@ -84,7 +84,10 @@ impl NativePlugin for WorkbenchPlugin {
 
         let code_pane = ui::code_view(
             [
-                format!("// Binary: {}", ctx.binary_name.as_deref().unwrap_or("none")),
+                format!(
+                    "// Binary: {}",
+                    ctx.binary_name.as_deref().unwrap_or("none")
+                ),
                 format!("void sub_{selected_addr:x}(void) {{"),
                 "    return;".into(),
                 "}".into(),

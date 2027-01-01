@@ -128,8 +128,12 @@ impl ExtensionPoint {
     #[must_use]
     pub const fn description(self) -> &'static str {
         match self {
-            Self::NavRail => "Primary left navigation rail icon slot (additive; built-in slots protected).",
-            Self::DocumentTab => "Center workspace document tab (supports user opt-in replacement).",
+            Self::NavRail => {
+                "Primary left navigation rail icon slot (additive; built-in slots protected)."
+            }
+            Self::DocumentTab => {
+                "Center workspace document tab (supports user opt-in replacement)."
+            }
             Self::SideTool => "Left/right dockable tool pane (supports user opt-in replacement).",
             Self::Drawer => "Bottom dockable drawer pane (supports user opt-in replacement).",
             Self::FloatingWindow => "Secondary OS window rendered via HostCommand::OpenWindow.",
@@ -138,18 +142,24 @@ impl ExtensionPoint {
             Self::CommandPalette => "Unified command palette entry.",
             Self::Keybinding => "Customizable keyboard shortcut bound to a stable action ID.",
             Self::AddressAction => "Action surfaced for the active dissector address.",
-            Self::SelectionDetail => "Selection detail view panel (supports user opt-in replacement).",
+            Self::SelectionDetail => {
+                "Selection detail view panel (supports user opt-in replacement)."
+            }
             Self::SymbolsColumn => "Extra column contributed to the Symbols virtual table.",
             Self::SectionsColumn => "Extra column contributed to the Sections virtual table.",
             Self::StringsColumn => "Extra column contributed to the Strings virtual table.",
             Self::XrefsColumn => "Extra column contributed to the Xrefs virtual table.",
             Self::ListingGutter => "Annotation or marker slot inside the disassembly gutter.",
-            Self::ListingDecoration => "Inline decoration attached to a disassembly/pseudocode line.",
+            Self::ListingDecoration => {
+                "Inline decoration attached to a disassembly/pseudocode line."
+            }
             Self::StatusBarItem => "Compact status bar readout segment.",
             Self::Settings => "Typed plugin settings schema rendered inside host Settings.",
             Self::HomeRegion => "Home view section or replacement candidate.",
             Self::AgentsContextSource => "Contextual reference source surfaced to Agents.",
-            Self::AgentsPanel => "Panel inside Agents workspace (supports user opt-in replacement).",
+            Self::AgentsPanel => {
+                "Panel inside Agents workspace (supports user opt-in replacement)."
+            }
             Self::DissectorHeader => "Dissector workspace header control group or replacement.",
             Self::DissectorInspector => "Dissector inspector section or replacement.",
             Self::TriageSection => "Triage summary section or replacement.",
@@ -166,12 +176,22 @@ impl ExtensionPoint {
 pub enum PlacementOp {
     #[default]
     Attach,
-    Before { target: String },
-    After { target: String },
-    Decorate { target: String },
-    Sibling { target: String },
+    Before {
+        target: String,
+    },
+    After {
+        target: String,
+    },
+    Decorate {
+        target: String,
+    },
+    Sibling {
+        target: String,
+    },
     /// Candidate replacement for `target`; never applied automatically without user opt-in.
-    Replace { target: String },
+    Replace {
+        target: String,
+    },
 }
 
 impl PlacementOp {
@@ -271,9 +291,9 @@ impl WhenPredicate {
             return false;
         }
         if !self.layouts.is_empty()
-            && !ctx.layout_name.is_some_and(|layout| {
-                self.layouts.iter().any(|l| l.eq_ignore_ascii_case(layout))
-            })
+            && !ctx
+                .layout_name
+                .is_some_and(|layout| self.layouts.iter().any(|l| l.eq_ignore_ascii_case(layout)))
         {
             return false;
         }
@@ -452,11 +472,7 @@ impl PluginSettingDescriptor {
         match &self.kind {
             SettingKind::Toggle => value.is_boolean(),
             SettingKind::Number { min, max, step } => {
-                *min <= *max
-                    && *step > 0
-                    && value
-                        .as_i64()
-                        .is_some_and(|n| n >= *min && n <= *max)
+                *min <= *max && *step > 0 && value.as_i64().is_some_and(|n| n >= *min && n <= *max)
             }
             SettingKind::Choice { options } => {
                 !options.is_empty()

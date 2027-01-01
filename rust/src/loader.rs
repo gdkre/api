@@ -509,9 +509,8 @@ pub(crate) struct BackendVTable {
             *mut *mut ffi::GdkBuffer,
         ) -> ffi::Status,
     >,
-    pub(crate) collaboration_push_presence: Option<
-        unsafe extern "C" fn(*mut ffi::GdkCollaborationSession, ffi::Bytes) -> ffi::Status,
-    >,
+    pub(crate) collaboration_push_presence:
+        Option<unsafe extern "C" fn(*mut ffi::GdkCollaborationSession, ffi::Bytes) -> ffi::Status>,
     pub(crate) collaboration_timeline: Option<
         unsafe extern "C" fn(
             *mut ffi::GdkCollaborationSession,
@@ -745,7 +744,8 @@ fn velopack_engine_dir() -> Option<PathBuf> {
                 if let Ok(contents) = std::fs::read_to_string(desktops_dir.join(name))
                     && let Some(ver) = parse_active_engine_version(&contents)
                     && !ver.eq_ignore_ascii_case("velopack")
-                    && let Some(dir) = velopack_engine_dir_in_root(&desktops_dir.join(ver), filename)
+                    && let Some(dir) =
+                        velopack_engine_dir_in_root(&desktops_dir.join(ver), filename)
                 {
                     return Some(dir);
                 }
@@ -1287,16 +1287,17 @@ mod tests {
         );
         assert_eq!(parse_active_engine_version(""), None);
         assert_eq!(parse_active_engine_version("."), None);
-        assert_eq!(parse_active_engine_version(r#"{"version": "../evil"}"#), None);
+        assert_eq!(
+            parse_active_engine_version(r#"{"version": "../evil"}"#),
+            None
+        );
         assert_eq!(parse_active_engine_version("0.2.3/nested"), None);
     }
 
     #[test]
     fn velopack_engine_dir_in_root_matches_standard_and_macos_frameworks_layouts() {
-        let tmp = std::env::temp_dir().join(format!(
-            "gdk-api-velopack-root-test-{}",
-            std::process::id()
-        ));
+        let tmp =
+            std::env::temp_dir().join(format!("gdk-api-velopack-root-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let frameworks = tmp.join("Contents").join("Frameworks");
         std::fs::create_dir_all(&frameworks).unwrap();
@@ -1320,10 +1321,7 @@ mod tests {
 
     #[test]
     fn candidate_paths_includes_versioned_engine_before_exe_and_data_dir_root() {
-        let tmp = std::env::temp_dir().join(format!(
-            "gdk-api-loader-test-{}",
-            std::process::id()
-        ));
+        let tmp = std::env::temp_dir().join(format!("gdk-api-loader-test-{}", std::process::id()));
         let engines = tmp.join("engines");
         let ver_dir = engines.join("0.2.9");
         std::fs::create_dir_all(&ver_dir).unwrap();
@@ -1343,8 +1341,14 @@ mod tests {
 
         let pos_versioned = paths.iter().position(|p| p == &expected_versioned);
         let pos_data_dir = paths.iter().position(|p| p == &expected_data_dir);
-        assert!(pos_versioned.is_some(), "expected versioned path in {paths:?}");
-        assert!(pos_data_dir.is_some(), "expected data-dir root path in {paths:?}");
+        assert!(
+            pos_versioned.is_some(),
+            "expected versioned path in {paths:?}"
+        );
+        assert!(
+            pos_data_dir.is_some(),
+            "expected data-dir root path in {paths:?}"
+        );
         assert!(pos_versioned.unwrap() < pos_data_dir.unwrap());
         assert_eq!(active_engine_dir().as_deref(), Some(ver_dir.as_path()));
 

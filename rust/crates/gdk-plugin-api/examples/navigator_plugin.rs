@@ -159,7 +159,12 @@ impl NavigatorPlugin {
             } else {
                 TextTone::Default
             });
-            cell_tones.push(vec![name_tone, TextTone::Immediate, kind_tone, TextTone::Muted]);
+            cell_tones.push(vec![
+                name_tone,
+                TextTone::Immediate,
+                kind_tone,
+                TextTone::Muted,
+            ]);
             rows.push(vec![name, key, display_kind, format!("{size} B")]);
         }
 
@@ -409,7 +414,14 @@ impl NativePlugin for NavigatorPlugin {
                 ],
                 [
                     ui::pill("toggle_thunks", "thunks", show_thunks, true),
-                    ui::button("toggle_window", if window_open { "Close Window" } else { "Pop Out" }),
+                    ui::button(
+                        "toggle_window",
+                        if window_open {
+                            "Close Window"
+                        } else {
+                            "Pop Out"
+                        },
+                    ),
                 ],
             ),
             ui::hsplit(0.56, left, right),
@@ -445,8 +457,15 @@ impl NativePlugin for NavigatorPlugin {
         if window_open {
             let win_content = ui::column([
                 ui::header_bar(
-                    [ui::styled_text("Navigator Detail Window", TextTone::Bright, Some(13.0))],
-                    [ui::badge_with_tone("independent instance", BadgeTone::Success)],
+                    [ui::styled_text(
+                        "Navigator Detail Window",
+                        TextTone::Bright,
+                        Some(13.0),
+                    )],
+                    [ui::badge_with_tone(
+                        "independent instance",
+                        BadgeTone::Success,
+                    )],
                 ),
                 Self::build_detail_panel(ctx, selected, &bookmarks, true),
             ]);
@@ -492,7 +511,11 @@ impl NativePlugin for NavigatorPlugin {
                 }
             }
             "sort_rows" => {
-                let col = action.values.get("column").and_then(Value::as_u64).unwrap_or(0);
+                let col = action
+                    .values
+                    .get("column")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
                 let prev_col = next.get("sortCol").and_then(Value::as_u64);
                 let asc = if prev_col == Some(col) {
                     !next.get("sortAsc").and_then(Value::as_bool).unwrap_or(true)
@@ -528,7 +551,10 @@ impl NativePlugin for NavigatorPlugin {
                 host_commands.push(HostCommand::CopyText { text: selected });
             }
             "toggle_window" => {
-                let open = !next.get("windowOpen").and_then(Value::as_bool).unwrap_or(false);
+                let open = !next
+                    .get("windowOpen")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
                 next.insert("windowOpen".into(), json!(open));
                 if open {
                     host_commands.push(HostCommand::OpenWindow {
@@ -561,7 +587,10 @@ impl NativePlugin for NavigatorPlugin {
         state: &mut Value,
     ) -> Result<Output> {
         let mut next = state.as_object().cloned().unwrap_or_default();
-        next.insert("offset".into(), json!(request.offset.min(TOTAL_ROWS.saturating_sub(1))));
+        next.insert(
+            "offset".into(),
+            json!(request.offset.min(TOTAL_ROWS.saturating_sub(1))),
+        );
         if let Some(q) = &request.query {
             let trimmed: String = q.chars().take(256).collect();
             next.insert("query".into(), json!(trimmed));
@@ -574,12 +603,7 @@ impl NativePlugin for NavigatorPlugin {
         self.render(ctx, state)
     }
 
-    fn on_ui_event(
-        &mut self,
-        event: &UiEvent,
-        ctx: &Context,
-        state: &mut Value,
-    ) -> Result<Output> {
+    fn on_ui_event(&mut self, event: &UiEvent, ctx: &Context, state: &mut Value) -> Result<Output> {
         let mut next = state.as_object().cloned().unwrap_or_default();
         match event {
             UiEvent::SettingChanged { key, value, .. } => {

@@ -77,7 +77,8 @@ impl<'a> PythonEmitter<'a> {
     }
 
     fn indent_token(indent: usize) -> Option<MappedToken> {
-        (indent > 0).then(|| MappedToken::plain("    ".repeat(indent), OutputTokenRole::Punctuation))
+        (indent > 0)
+            .then(|| MappedToken::plain("    ".repeat(indent), OutputTokenRole::Punctuation))
     }
 
     fn py_type(ty: &HighIlType) -> String {
@@ -251,7 +252,11 @@ impl<'a> PythonEmitter<'a> {
                 header_tokens.push(
                     MappedToken::plain(&param.name, OutputTokenRole::Variable)
                         .symbol(&param.name, true)
-                        .hover(format!("param {}: {}", param.position, param.ty.display_name())),
+                        .hover(format!(
+                            "param {}: {}",
+                            param.position,
+                            param.ty.display_name()
+                        )),
                 );
                 header_tokens.push(MappedToken::plain(": ", OutputTokenRole::Punctuation));
                 header_tokens.push(
@@ -941,7 +946,12 @@ impl<'a> PythonEmitter<'a> {
         }
     }
 
-    fn emit_indented_body(&mut self, stmts: &[HighIlStmt], indent: usize, fallback_addr: Option<u64>) {
+    fn emit_indented_body(
+        &mut self,
+        stmts: &[HighIlStmt],
+        indent: usize,
+        fallback_addr: Option<u64>,
+    ) {
         let before = self.lines.len();
         self.emit_block(stmts, indent);
         if self.lines.len() == before {
@@ -1008,7 +1018,11 @@ impl<'a> PythonEmitter<'a> {
 
     fn emit_expr(&self, expr: &HighIlExpr, parent_prec: u8, tokens: &mut Vec<MappedToken>) {
         match expr {
-            HighIlExpr::Var { id, name, width_bits } => {
+            HighIlExpr::Var {
+                id,
+                name,
+                width_bits,
+            } => {
                 let hover = self
                     .high_il
                     .function
@@ -1070,9 +1084,12 @@ impl<'a> PythonEmitter<'a> {
             } => {
                 if let Some(s) = self.high_il.string_at(*address) {
                     tokens.push(
-                        MappedToken::plain(format!("{:?}", s.value), OutputTokenRole::StringLiteral)
-                            .navigable(*address)
-                            .hover(format!("string @ 0x{address:x}")),
+                        MappedToken::plain(
+                            format!("{:?}", s.value),
+                            OutputTokenRole::StringLiteral,
+                        )
+                        .navigable(*address)
+                        .hover(format!("string @ 0x{address:x}")),
                     );
                 } else if let Some(sym) = symbol_name
                     .as_deref()
@@ -1110,8 +1127,7 @@ impl<'a> PythonEmitter<'a> {
             HighIlExpr::AddressOf { var_name, .. } => {
                 tokens.push(MappedToken::plain("addr_of(", OutputTokenRole::Function));
                 tokens.push(
-                    MappedToken::plain(var_name, OutputTokenRole::Variable)
-                        .symbol(var_name, true),
+                    MappedToken::plain(var_name, OutputTokenRole::Variable).symbol(var_name, true),
                 );
                 tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
             }
@@ -1142,49 +1158,55 @@ impl<'a> PythonEmitter<'a> {
                         .hover(format!("field +0x{offset:x}")),
                 );
             }
-            HighIlExpr::Unary { op, expr, .. } => {
-                match op {
-                    HighIlUnaryOp::Negate | HighIlUnaryOp::FloatNeg => {
-                        tokens.push(MappedToken::plain("-", OutputTokenRole::Operator));
-                        self.emit_expr(expr, 13, tokens);
-                    }
-                    HighIlUnaryOp::BitNot => {
-                        tokens.push(MappedToken::plain("~", OutputTokenRole::Operator));
-                        self.emit_expr(expr, 13, tokens);
-                    }
-                    HighIlUnaryOp::LogicalNot => {
-                        tokens.push(MappedToken::plain("not ", OutputTokenRole::Keyword));
-                        self.emit_expr(expr, 4, tokens);
-                    }
-                    HighIlUnaryOp::FloatAbs => {
-                        tokens.push(MappedToken::plain("abs(", OutputTokenRole::Function));
-                        self.emit_expr(expr, 0, tokens);
-                        tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
-                    }
-                    HighIlUnaryOp::FloatSqrt => {
-                        tokens.push(MappedToken::plain("math.sqrt(", OutputTokenRole::Function));
-                        self.emit_expr(expr, 0, tokens);
-                        tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
-                    }
-                    HighIlUnaryOp::PopCount => {
-                        self.emit_expr(expr, 14, tokens);
-                        tokens.push(MappedToken::plain(".bit_count()", OutputTokenRole::Function));
-                    }
-                    HighIlUnaryOp::CountLeadingZeros => {
-                        tokens.push(MappedToken::plain("clz(", OutputTokenRole::Function));
-                        self.emit_expr(expr, 0, tokens);
-                        tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
-                    }
-                    HighIlUnaryOp::CountTrailingZeros => {
-                        tokens.push(MappedToken::plain("ctz(", OutputTokenRole::Function));
-                        self.emit_expr(expr, 0, tokens);
-                        tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
-                    }
+            HighIlExpr::Unary { op, expr, .. } => match op {
+                HighIlUnaryOp::Negate | HighIlUnaryOp::FloatNeg => {
+                    tokens.push(MappedToken::plain("-", OutputTokenRole::Operator));
+                    self.emit_expr(expr, 13, tokens);
                 }
-            }
-            HighIlExpr::Binary { op, left, right, .. } => {
+                HighIlUnaryOp::BitNot => {
+                    tokens.push(MappedToken::plain("~", OutputTokenRole::Operator));
+                    self.emit_expr(expr, 13, tokens);
+                }
+                HighIlUnaryOp::LogicalNot => {
+                    tokens.push(MappedToken::plain("not ", OutputTokenRole::Keyword));
+                    self.emit_expr(expr, 4, tokens);
+                }
+                HighIlUnaryOp::FloatAbs => {
+                    tokens.push(MappedToken::plain("abs(", OutputTokenRole::Function));
+                    self.emit_expr(expr, 0, tokens);
+                    tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
+                }
+                HighIlUnaryOp::FloatSqrt => {
+                    tokens.push(MappedToken::plain("math.sqrt(", OutputTokenRole::Function));
+                    self.emit_expr(expr, 0, tokens);
+                    tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
+                }
+                HighIlUnaryOp::PopCount => {
+                    self.emit_expr(expr, 14, tokens);
+                    tokens.push(MappedToken::plain(
+                        ".bit_count()",
+                        OutputTokenRole::Function,
+                    ));
+                }
+                HighIlUnaryOp::CountLeadingZeros => {
+                    tokens.push(MappedToken::plain("clz(", OutputTokenRole::Function));
+                    self.emit_expr(expr, 0, tokens);
+                    tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
+                }
+                HighIlUnaryOp::CountTrailingZeros => {
+                    tokens.push(MappedToken::plain("ctz(", OutputTokenRole::Function));
+                    self.emit_expr(expr, 0, tokens);
+                    tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
+                }
+            },
+            HighIlExpr::Binary {
+                op, left, right, ..
+            } => {
                 let (sym, prec) = match op {
-                    HighIlBinaryOp::Mul | HighIlBinaryOp::MulWideU | HighIlBinaryOp::MulWideS | HighIlBinaryOp::FloatMul => (" * ", 12),
+                    HighIlBinaryOp::Mul
+                    | HighIlBinaryOp::MulWideU
+                    | HighIlBinaryOp::MulWideS
+                    | HighIlBinaryOp::FloatMul => (" * ", 12),
                     HighIlBinaryOp::DivU | HighIlBinaryOp::DivS => (" // ", 12),
                     HighIlBinaryOp::FloatDiv => (" / ", 12),
                     HighIlBinaryOp::RemU | HighIlBinaryOp::RemS => (" % ", 12),
@@ -1223,7 +1245,9 @@ impl<'a> PythonEmitter<'a> {
                     tokens.push(MappedToken::plain(")", OutputTokenRole::Punctuation));
                 }
             }
-            HighIlExpr::Compare { op, left, right, .. } => {
+            HighIlExpr::Compare {
+                op, left, right, ..
+            } => {
                 if matches!(op, HighIlCompareOp::FloatNan) {
                     tokens.push(MappedToken::plain("math.isnan(", OutputTokenRole::Function));
                     self.emit_expr(left, 0, tokens);
@@ -1478,7 +1502,10 @@ impl CustomLangPlugin {
         OutputGraph { nodes, edges }
     }
 
-    fn find_xref_target(snapshot: &AnalysisContextSnapshot, operands: &str) -> Option<(u64, String)> {
+    fn find_xref_target(
+        snapshot: &AnalysisContextSnapshot,
+        operands: &str,
+    ) -> Option<(u64, String)> {
         let hex_token = operands
             .split(|c: char| !c.is_ascii_hexdigit() && c != 'x' && c != 'X')
             .find(|tok| tok.starts_with("0x") || tok.starts_with("0X"))?;
@@ -1716,7 +1743,11 @@ impl NativePlugin for CustomLangPlugin {
     fn on_lifecycle(&mut self, event: Event, ctx: &Context, state: &mut Value) -> Result<Output> {
         if event == Event::Cancel {
             let mut next = state.as_object().cloned().unwrap_or_default();
-            let count = next.get("cancelledCount").and_then(Value::as_u64).unwrap_or(0) + 1;
+            let count = next
+                .get("cancelledCount")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                + 1;
             next.insert("cancelledCount".into(), json!(count));
             *state = Value::Object(next);
             return Ok(Output::empty(state.clone()));
@@ -1727,16 +1758,15 @@ impl NativePlugin for CustomLangPlugin {
         }
     }
 
-    fn on_ui_event(
-        &mut self,
-        event: &UiEvent,
-        ctx: &Context,
-        state: &mut Value,
-    ) -> Result<Output> {
+    fn on_ui_event(&mut self, event: &UiEvent, ctx: &Context, state: &mut Value) -> Result<Output> {
         if let UiEvent::CancelRequest { request_id } = event {
             self.cancelled_requests.push(request_id.clone());
             let mut next = state.as_object().cloned().unwrap_or_default();
-            let count = next.get("cancelledCount").and_then(Value::as_u64).unwrap_or(0) + 1;
+            let count = next
+                .get("cancelledCount")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                + 1;
             next.insert("cancelledCount".into(), json!(count));
             *state = Value::Object(next);
             return Ok(Output::empty(state.clone()));

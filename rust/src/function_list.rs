@@ -81,7 +81,10 @@ mod tests {
             },
         ];
 
-        assert_eq!(functions.try_from_name("game::Tick").unwrap().address, 0x1000);
+        assert_eq!(
+            functions.try_from_name("game::Tick").unwrap().address,
+            0x1000
+        );
         assert_eq!(
             functions.try_from_name("game::tick"),
             Err(Error::FunctionUnavailable)
@@ -90,7 +93,10 @@ mod tests {
             functions.try_from_name("missing"),
             Err(Error::FunctionUnavailable)
         );
-        assert_eq!(functions.try_from_name("dup"), Err(Error::FunctionAmbiguous));
+        assert_eq!(
+            functions.try_from_name("dup"),
+            Err(Error::FunctionAmbiguous)
+        );
 
         let model_functions = [
             model::Function {

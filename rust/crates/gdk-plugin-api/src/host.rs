@@ -845,11 +845,7 @@ impl HostManaged {
         )
     }
 
-    pub fn open_binary(
-        &self,
-        path: &str,
-        scan_embedded: bool,
-    ) -> Result<gdk_api::ManagedSession> {
+    pub fn open_binary(&self, path: &str, scan_embedded: bool) -> Result<gdk_api::ManagedSession> {
         self.open_binary_with_cancellation(path, scan_embedded, None)
     }
 
@@ -1187,7 +1183,9 @@ impl HostDiff {
             "diff.apply_recovered_names",
             &req,
             #[cfg(any(feature = "native", feature = "link-time"))]
-            |d| d.apply_recovered_names(target_binary_id, entries, project_path, persist_to_project),
+            |d| {
+                d.apply_recovered_names(target_binary_id, entries, project_path, persist_to_project)
+            },
         )
     }
 }

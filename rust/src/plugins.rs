@@ -713,8 +713,8 @@ mod cloud_install {
         fs::create_dir_all(&stage_dir).map_err(|_| Error::Io)?;
 
         let stage_result = (|| -> Result<()> {
-            let manifest_bytes = serde_json::to_vec_pretty(&release.manifest)
-                .map_err(|_| Error::InvalidRequest)?;
+            let manifest_bytes =
+                serde_json::to_vec_pretty(&release.manifest).map_err(|_| Error::InvalidRequest)?;
             fs::write(stage_dir.join("plugin.json"), manifest_bytes).map_err(|_| Error::Io)?;
             fs::write(stage_dir.join(&release.manifest.entry), &payload).map_err(|_| Error::Io)?;
             if target_dir.exists() {

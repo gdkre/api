@@ -14,7 +14,9 @@ pub use crate::arch::{
     FlagDesc, InsnFlow, InsnToken, InsnTokenKind, LiftRequest, LiftResponse, LiftedInsn,
     MemorySpaceDesc, RegisterAliasDesc, RegisterBankDesc,
 };
-pub use crate::catalog::{ComponentCategory, ComponentPropertySpec, ComponentSpec, component_catalog};
+pub use crate::catalog::{
+    ComponentCategory, ComponentPropertySpec, ComponentSpec, component_catalog,
+};
 pub use crate::contributions::{
     ColumnContribution, ContributionDescriptor, ExtensionPoint, PlacementOp,
     PluginCommandContribution, PluginSettingDescriptor, PredicateContext, SettingKind,
