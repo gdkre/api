@@ -1229,7 +1229,13 @@ impl Image {
             .image_promote_anonymous_type
             .ok_or(Error::Unsupported)?;
         let mut buf = std::ptr::null_mut();
-        check(unsafe { func(self.handle.as_ptr(), ffi::Bytes::new(request_json), &mut buf) })?;
+        check(unsafe {
+            func(
+                self.handle.as_ptr(),
+                ffi::Bytes::new(request_json),
+                &mut buf,
+            )
+        })?;
         let ptr = NonNull::new(buf).ok_or(Error::BackendUnavailable)?;
         let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
         let bytes = if data.data.is_null() || data.length == 0 {
@@ -1450,7 +1456,9 @@ impl Image {
         if length == 0 {
             return Ok(Vec::new());
         }
-        let end = file_offset.checked_add(length).ok_or(Error::InvalidRequest)?;
+        let end = file_offset
+            .checked_add(length)
+            .ok_or(Error::InvalidRequest)?;
         let bytes = self.export_patched_bytes()?;
         bytes
             .get(file_offset..end)
