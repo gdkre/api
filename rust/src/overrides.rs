@@ -13,12 +13,14 @@ pub enum Architecture {
     Arm,
     Thumb,
     Arm64,
+    X86_16,
 }
 
 impl Architecture {
     #[cfg(any(feature = "native", feature = "link-time"))]
     pub(crate) fn from_raw(raw: ffi::Architecture) -> Self {
         match raw {
+            ffi::ARCH_X86_16 => Self::X86_16,
             ffi::ARCH_X86 => Self::X86,
             ffi::ARCH_X64 => Self::X64,
             ffi::ARCH_ARM => Self::Arm,

@@ -57,6 +57,7 @@ pub const ARCH_X64: Architecture = 2;
 pub const ARCH_ARM: Architecture = 3;
 pub const ARCH_THUMB: Architecture = 4;
 pub const ARCH_ARM64: Architecture = 5;
+pub const ARCH_X86_16: Architecture = 6;
 
 pub type ILTierRaw = u32;
 pub const IL_LOW: ILTierRaw = 0;

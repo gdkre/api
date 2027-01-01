@@ -30,7 +30,8 @@ enum {
     GDK_ARCH_X64 = 2,
     GDK_ARCH_ARM = 3,
     GDK_ARCH_THUMB = 4,
-    GDK_ARCH_ARM64 = 5
+    GDK_ARCH_ARM64 = 5,
+    GDK_ARCH_X86_16 = 6
 };
 
 typedef uint32_t GdkILTier;
