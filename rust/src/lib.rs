@@ -80,7 +80,8 @@ pub use image::{
     DataFindings, Decompilation, DecompileOptions, Disassembly, Engine, FunctionEditResult,
     FunctionRef, Functions, ILTier, IlTokenRef, Image, ImageSummary, InstructionRef,
     RawBinaryConfig, RawSegment, SCRIPT_SYMBOL_PROVIDER_ID, SectionRef, SectionSelector, Sections,
-    Session, VariableXrefRef, Xref, XrefDirection, XrefKind, Xrefs,
+    Session, TypeOccurrenceRef, TypeOccurrenceRole, TypeOccurrenceTarget, VariableXrefRef, Xref,
+    XrefDirection, XrefKind, Xrefs,
 };
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub use licensing::LicenseInfo;

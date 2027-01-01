@@ -102,11 +102,30 @@ pub(crate) struct BackendVTable {
         Option<unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::VariableXrefsData>,
     pub(crate) decompilation_il_tokens:
         Option<unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::IlTokensData>,
+    pub(crate) decompilation_type_occurrences:
+        Option<unsafe extern "C" fn(*const ffi::GdkDecompilation) -> ffi::TypeOccurrencesData>,
+    pub(crate) decompilation_anonymous_types_json: Option<
+        unsafe extern "C" fn(*const ffi::GdkDecompilation, *mut *mut ffi::GdkBuffer) -> ffi::Status,
+    >,
     pub(crate) decompilation_diagnostics: Option<
         unsafe extern "C" fn(*const ffi::GdkDecompilation, *mut *mut ffi::GdkBuffer) -> ffi::Status,
     >,
     pub(crate) image_set_function_overrides:
         Option<unsafe extern "C" fn(*mut ffi::GdkImage, u64, ffi::Bytes) -> ffi::Status>,
+    pub(crate) image_set_type_definitions: Option<
+        unsafe extern "C" fn(
+            *mut ffi::GdkImage,
+            ffi::Bytes,
+            *mut *mut ffi::GdkBuffer,
+        ) -> ffi::Status,
+    >,
+    pub(crate) image_promote_anonymous_type: Option<
+        unsafe extern "C" fn(
+            *mut ffi::GdkImage,
+            ffi::Bytes,
+            *mut *mut ffi::GdkBuffer,
+        ) -> ffi::Status,
+    >,
     pub(crate) decompilation_free: unsafe extern "C" fn(*mut ffi::GdkDecompilation),
 
     pub(crate) demangle: unsafe extern "C" fn(ffi::Bytes, *mut *mut ffi::GdkBuffer) -> ffi::Status,
@@ -899,8 +918,12 @@ fn link_time_vtable() -> Result<BackendVTable> {
         decompilation_cpp_navigation: Some(ffi::gdk_decompilation_cpp_navigation),
         decompilation_variable_xrefs: Some(ffi::gdk_decompilation_variable_xrefs),
         decompilation_il_tokens: Some(ffi::gdk_decompilation_il_tokens),
+        decompilation_type_occurrences: Some(ffi::gdk_decompilation_type_occurrences),
+        decompilation_anonymous_types_json: Some(ffi::gdk_decompilation_anonymous_types_json),
         decompilation_diagnostics: Some(ffi::gdk_decompilation_diagnostics),
         image_set_function_overrides: Some(ffi::gdk_image_set_function_overrides),
+        image_set_type_definitions: Some(ffi::gdk_image_set_type_definitions),
+        image_promote_anonymous_type: Some(ffi::gdk_image_promote_anonymous_type),
         decompilation_free: ffi::gdk_decompilation_free,
         demangle: ffi::gdk_demangle,
         buffer_data: ffi::gdk_buffer_data,
@@ -1080,12 +1103,28 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
                 .get(b"gdk_decompilation_il_tokens\0")
                 .ok()
                 .map(|s| *s),
+            decompilation_type_occurrences: library
+                .get(b"gdk_decompilation_type_occurrences\0")
+                .ok()
+                .map(|s| *s),
+            decompilation_anonymous_types_json: library
+                .get(b"gdk_decompilation_anonymous_types_json\0")
+                .ok()
+                .map(|s| *s),
             decompilation_diagnostics: library
                 .get(b"gdk_decompilation_diagnostics\0")
                 .ok()
                 .map(|s| *s),
             image_set_function_overrides: library
                 .get(b"gdk_image_set_function_overrides\0")
+                .ok()
+                .map(|s| *s),
+            image_set_type_definitions: library
+                .get(b"gdk_image_set_type_definitions\0")
+                .ok()
+                .map(|s| *s),
+            image_promote_anonymous_type: library
+                .get(b"gdk_image_promote_anonymous_type\0")
                 .ok()
                 .map(|s| *s),
             decompilation_free: sym!(library, b"gdk_decompilation_free\0"),

@@ -465,6 +465,40 @@ pub struct CodeTokenRef<'a> {
     pub target_address: Option<u64>,
 }
 
+/// Identity carried by an emitted type occurrence.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", content = "id", rename_all = "snake_case")]
+pub enum TypeOccurrenceTarget {
+    Type(String),
+    Anonymous(String),
+}
+
+/// Semantic role of an emitted type occurrence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TypeOccurrenceRole {
+    Definition,
+    Reference,
+    Base,
+    Cast,
+    Member,
+    Parameter,
+    Return,
+    Variable,
+}
+
+/// Borrowed emitted type occurrence with exact one-based source coordinates.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypeOccurrenceRef<'a> {
+    pub start_line: usize,
+    pub end_line: usize,
+    pub start_col: usize,
+    pub end_col: usize,
+    pub target: TypeOccurrenceTarget,
+    pub role: TypeOccurrenceRole,
+    pub display_name: Option<&'a str>,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct CppXrefRef<'a> {
     pub subject: &'a str,
@@ -1159,6 +1193,44 @@ impl Image {
         let Some(ptr) = NonNull::new(buf) else {
             return Err(Error::BackendUnavailable);
         };
+        let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
+        let bytes = if data.data.is_null() || data.length == 0 {
+            Vec::new()
+        } else {
+            unsafe { std::slice::from_raw_parts(data.data, data.length) }.to_vec()
+        };
+        unsafe { (self.vtable.buffer_free)(ptr.as_ptr()) };
+        Ok(bytes)
+    }
+
+    /// Install canonical type definitions and anonymous identity mappings for this image.
+    pub fn set_type_definitions(&self, update_json: &[u8]) -> Result<Vec<u8>> {
+        let func = self
+            .vtable
+            .image_set_type_definitions
+            .ok_or(Error::Unsupported)?;
+        let mut buf = std::ptr::null_mut();
+        check(unsafe { func(self.handle.as_ptr(), ffi::Bytes::new(update_json), &mut buf) })?;
+        let ptr = NonNull::new(buf).ok_or(Error::BackendUnavailable)?;
+        let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
+        let bytes = if data.data.is_null() || data.length == 0 {
+            Vec::new()
+        } else {
+            unsafe { std::slice::from_raw_parts(data.data, data.length) }.to_vec()
+        };
+        unsafe { (self.vtable.buffer_free)(ptr.as_ptr()) };
+        Ok(bytes)
+    }
+
+    /// Plan and commit an identity-based anonymous type promotion on the backend.
+    pub fn promote_anonymous_type(&self, request_json: &[u8]) -> Result<Vec<u8>> {
+        let func = self
+            .vtable
+            .image_promote_anonymous_type
+            .ok_or(Error::Unsupported)?;
+        let mut buf = std::ptr::null_mut();
+        check(unsafe { func(self.handle.as_ptr(), ffi::Bytes::new(request_json), &mut buf) })?;
+        let ptr = NonNull::new(buf).ok_or(Error::BackendUnavailable)?;
         let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
         let bytes = if data.data.is_null() || data.length == 0 {
             Vec::new()
@@ -2000,6 +2072,78 @@ impl Decompilation {
             width: row.width,
             detail: (row.detail.length != 0).then(|| row.detail.str(arena)),
         })
+    }
+
+    /// Emitted type occurrences with exact spans and stable or anonymous identities.
+    ///
+    /// This is an optional, explicitly versioned sidecar: older backends simply yield an
+    /// empty iterator.
+    pub fn type_occurrences(&self) -> impl Iterator<Item = TypeOccurrenceRef<'_>> {
+        let data = self
+            .vtable
+            .decompilation_type_occurrences
+            .map(|read| unsafe { read(self.handle.as_ptr()) })
+            .filter(|data| data.version == ffi::TYPE_OCCURRENCE_SIDECAR_VERSION);
+        let slab = unsafe { (self.vtable.decompilation_data)(self.handle.as_ptr()) };
+        let arena = unsafe { slice_from_raw(slab.arena, slab.arena_len) };
+        data.into_iter().flat_map(move |data| {
+            let records = if data.occurrence_count == 0 || data.occurrences.is_null() {
+                &[][..]
+            } else {
+                unsafe { slice_from_raw(data.occurrences, data.occurrence_count) }
+            };
+            records.iter().filter_map(move |row| {
+                let target = match row.target_kind {
+                    ffi::TYPE_OCCURRENCE_TARGET_TYPE => {
+                        TypeOccurrenceTarget::Type(row.target.str(arena).to_string())
+                    }
+                    ffi::TYPE_OCCURRENCE_TARGET_ANONYMOUS => {
+                        TypeOccurrenceTarget::Anonymous(row.target.str(arena).to_string())
+                    }
+                    _ => return None,
+                };
+                let role = match row.role {
+                    ffi::TYPE_ROLE_DEFINITION => TypeOccurrenceRole::Definition,
+                    ffi::TYPE_ROLE_REFERENCE => TypeOccurrenceRole::Reference,
+                    ffi::TYPE_ROLE_BASE => TypeOccurrenceRole::Base,
+                    ffi::TYPE_ROLE_CAST => TypeOccurrenceRole::Cast,
+                    ffi::TYPE_ROLE_MEMBER => TypeOccurrenceRole::Member,
+                    ffi::TYPE_ROLE_PARAMETER => TypeOccurrenceRole::Parameter,
+                    ffi::TYPE_ROLE_RETURN => TypeOccurrenceRole::Return,
+                    ffi::TYPE_ROLE_VARIABLE => TypeOccurrenceRole::Variable,
+                    _ => TypeOccurrenceRole::Reference,
+                };
+                Some(TypeOccurrenceRef {
+                    start_line: row.start_line as usize,
+                    end_line: row.end_line as usize,
+                    start_col: row.start_col as usize,
+                    end_col: row.end_col as usize,
+                    target,
+                    role,
+                    display_name: (row.display_name.length != 0)
+                        .then(|| row.display_name.str(arena)),
+                })
+            })
+        })
+    }
+
+    /// JSON-encoded anonymous aggregate graph referenced by anonymous occurrences.
+    pub fn anonymous_types_json(&self) -> Option<Vec<u8>> {
+        let func = self.vtable.decompilation_anonymous_types_json?;
+        let mut buf = std::ptr::null_mut();
+        let status = unsafe { func(self.handle.as_ptr(), &mut buf) };
+        if status != ffi::OK {
+            return None;
+        }
+        let ptr = NonNull::new(buf)?;
+        let data = unsafe { (self.vtable.buffer_data)(ptr.as_ptr()) };
+        let bytes = if data.data.is_null() || data.length == 0 {
+            Vec::new()
+        } else {
+            unsafe { std::slice::from_raw_parts(data.data, data.length) }.to_vec()
+        };
+        unsafe { (self.vtable.buffer_free)(ptr.as_ptr()) };
+        Some(bytes)
     }
 
     /// Machine-level lifting diagnostics (`complete`, `unsupported_count`, `validation_status`),

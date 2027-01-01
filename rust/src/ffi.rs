@@ -409,6 +409,42 @@ pub struct DecompilationData {
     pub arena_len: usize,
 }
 
+/// Explicit version of the optional emitted-type-occurrence sidecar.
+pub const TYPE_OCCURRENCE_SIDECAR_VERSION: u32 = 1;
+pub const TYPE_OCCURRENCE_TARGET_TYPE: u32 = 1;
+pub const TYPE_OCCURRENCE_TARGET_ANONYMOUS: u32 = 2;
+pub const TYPE_ROLE_DEFINITION: u32 = 0;
+pub const TYPE_ROLE_REFERENCE: u32 = 1;
+pub const TYPE_ROLE_BASE: u32 = 2;
+pub const TYPE_ROLE_CAST: u32 = 3;
+pub const TYPE_ROLE_MEMBER: u32 = 4;
+pub const TYPE_ROLE_PARAMETER: u32 = 5;
+pub const TYPE_ROLE_RETURN: u32 = 6;
+pub const TYPE_ROLE_VARIABLE: u32 = 7;
+
+/// One emitted type occurrence with an exact source span and stable/anonymous identity.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct TypeOccurrenceRecord {
+    pub start_line: u32,
+    pub end_line: u32,
+    pub start_col: u32,
+    pub end_col: u32,
+    pub target_kind: u32,
+    pub role: u32,
+    pub target: Span,
+    pub display_name: Span,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct TypeOccurrencesData {
+    pub version: u32,
+    pub _reserved: u32,
+    pub occurrences: *const TypeOccurrenceRecord,
+    pub occurrence_count: usize,
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct CppXrefRecord {
@@ -728,6 +764,13 @@ unsafe extern "C" {
     pub fn gdk_decompilation_cpp_navigation(decomp: *const GdkDecompilation) -> CppNavigationData;
     pub fn gdk_decompilation_variable_xrefs(decomp: *const GdkDecompilation) -> VariableXrefsData;
     pub fn gdk_decompilation_il_tokens(decomp: *const GdkDecompilation) -> IlTokensData;
+    pub fn gdk_decompilation_type_occurrences(
+        decomp: *const GdkDecompilation,
+    ) -> TypeOccurrencesData;
+    pub fn gdk_decompilation_anonymous_types_json(
+        decomp: *const GdkDecompilation,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
     pub fn gdk_decompilation_diagnostics(
         decomp: *const GdkDecompilation,
         out_buffer: *mut *mut GdkBuffer,
@@ -737,6 +780,16 @@ unsafe extern "C" {
         image: *mut GdkImage,
         func_address: u64,
         overrides_json: Bytes,
+    ) -> Status;
+    pub fn gdk_image_set_type_definitions(
+        image: *mut GdkImage,
+        update_json: Bytes,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
+    pub fn gdk_image_promote_anonymous_type(
+        image: *mut GdkImage,
+        request_json: Bytes,
+        out_buffer: *mut *mut GdkBuffer,
     ) -> Status;
 
     pub fn gdk_demangle(name: Bytes, out_buffer: *mut *mut GdkBuffer) -> Status;
