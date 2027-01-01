@@ -7,6 +7,9 @@ use std::ptr::NonNull;
 use crate::loader::{self, BackendVTable};
 use crate::{Error, Function, Instruction, Result, ffi};
 
+/// Provider identifier used by direct scripting helpers on [`Image`].
+pub const SCRIPT_SYMBOL_PROVIDER_ID: &str = "gdk.script";
+
 pub use crate::overrides::{
     AbiOverride, Architecture, BinaryOverrides, CallingConventionOverride, CompilerHint,
     Endianness, ExternalSymbolLayerInfo, LoaderOverrides, StringScanOptions, SubsystemOverride,
@@ -1364,6 +1367,149 @@ impl Image {
     pub fn export_patched_bytes(&self) -> Result<Vec<u8>> {
         let encoded: String = self.patch_call("patch.export", &serde_json::json!({}))?;
         crate::workspace::decode_base64(&encoded).map_err(|_| Error::BackendUnavailable)
+    }
+
+    /// Read bytes from the current image state by file offset.
+    ///
+    /// Enabled patches are reflected in the returned bytes, matching
+    /// [`Image::export_patched_bytes`]. Prefer [`Image::read_bytes_at_va`] when
+    /// starting from a virtual address.
+    pub fn read_bytes(&self, file_offset: usize, length: usize) -> Result<Vec<u8>> {
+        if length == 0 {
+            return Ok(Vec::new());
+        }
+        let end = file_offset.checked_add(length).ok_or(Error::InvalidRequest)?;
+        let bytes = self.export_patched_bytes()?;
+        bytes
+            .get(file_offset..end)
+            .map(<[u8]>::to_vec)
+            .ok_or(Error::InvalidRequest)
+    }
+
+    /// Map a virtual address to its backing file offset using section metadata.
+    pub fn va_to_file_offset(&self, va: u64) -> Result<Option<usize>> {
+        let sections = self.sections()?;
+        for section in sections.iter() {
+            let delta = va.checked_sub(section.va);
+            let Some(delta) = delta else {
+                continue;
+            };
+            let mapped_size = section.virtual_size.max(section.raw_size);
+            if delta >= mapped_size || delta >= section.raw_size {
+                continue;
+            }
+            let offset = section
+                .raw_offset
+                .checked_add(delta)
+                .ok_or(Error::InvalidRequest)?;
+            return usize::try_from(offset)
+                .map(Some)
+                .map_err(|_| Error::InvalidRequest);
+        }
+        Ok(None)
+    }
+
+    /// Read bytes from the current image state starting at a virtual address.
+    pub fn read_bytes_at_va(&self, va: u64, length: usize) -> Result<Vec<u8>> {
+        if length == 0 {
+            return Ok(Vec::new());
+        }
+        let offset = self.va_to_file_offset(va)?.ok_or(Error::InvalidRequest)?;
+        self.read_bytes(offset, length)
+    }
+
+    /// Rename a function or global symbol through the external-symbol layer.
+    pub fn rename_symbol(
+        &self,
+        address: u64,
+        name: &str,
+    ) -> Result<crate::symbols::ApplySymbolsReport> {
+        if name.trim().is_empty() {
+            return Err(Error::InvalidRequest);
+        }
+        let rva = self.address_to_rva(address)?;
+        let batch = crate::symbols::ExternalSymbolBatch {
+            provider_id: SCRIPT_SYMBOL_PROVIDER_ID.to_string(),
+            pointer_width: if self.summary()?.bitness <= 32 { 4 } else { 8 },
+            functions: vec![crate::symbols::ExternalFunctionSymbol {
+                rva,
+                name: name.to_string(),
+                ..crate::symbols::ExternalFunctionSymbol::default()
+            }],
+            ..crate::symbols::ExternalSymbolBatch::default()
+        };
+        self.apply_external_symbols(&batch, &crate::symbols::ApplySymbolsOptions::default())
+    }
+
+    /// Attach a comment to an address through the external-symbol layer.
+    pub fn set_comment(
+        &self,
+        address: u64,
+        text: &str,
+        placement: crate::symbols::CommentPlacement,
+    ) -> Result<crate::symbols::ApplySymbolsReport> {
+        let rva = self.address_to_rva(address)?;
+        let batch = crate::symbols::ExternalSymbolBatch {
+            provider_id: SCRIPT_SYMBOL_PROVIDER_ID.to_string(),
+            comments: vec![crate::symbols::ExternalComment {
+                rva,
+                placement,
+                text: text.to_string(),
+            }],
+            ..crate::symbols::ExternalSymbolBatch::default()
+        };
+        self.apply_external_symbols(&batch, &crate::symbols::ApplySymbolsOptions::default())
+    }
+
+    /// Set a C signature on a function through the external-symbol layer.
+    pub fn set_function_signature(
+        &self,
+        address: u64,
+        signature: &str,
+    ) -> Result<crate::symbols::ApplySymbolsReport> {
+        if signature.trim().is_empty() {
+            return Err(Error::InvalidRequest);
+        }
+        let rva = self.address_to_rva(address)?;
+        let functions = self.functions_slab()?;
+        let name = functions
+            .iter()
+            .find(|function| function.address == address)
+            .map(|function| function.name.to_string())
+            .unwrap_or_else(|| format!("sub_{address:x}"));
+        let batch = crate::symbols::ExternalSymbolBatch {
+            provider_id: SCRIPT_SYMBOL_PROVIDER_ID.to_string(),
+            pointer_width: if self.summary()?.bitness <= 32 { 4 } else { 8 },
+            functions: vec![crate::symbols::ExternalFunctionSymbol {
+                rva,
+                name,
+                c_signature: Some(signature.to_string()),
+                ..crate::symbols::ExternalFunctionSymbol::default()
+            }],
+            ..crate::symbols::ExternalSymbolBatch::default()
+        };
+        self.apply_external_symbols(&batch, &crate::symbols::ApplySymbolsOptions::default())
+    }
+
+    /// Define struct layouts through the external-symbol layer.
+    pub fn define_structs(
+        &self,
+        structs: &[crate::symbols::ExternalStructDef],
+    ) -> Result<crate::symbols::ApplySymbolsReport> {
+        if structs.is_empty() {
+            return Err(Error::InvalidRequest);
+        }
+        let batch = crate::symbols::ExternalSymbolBatch {
+            provider_id: SCRIPT_SYMBOL_PROVIDER_ID.to_string(),
+            structs: structs.to_vec(),
+            ..crate::symbols::ExternalSymbolBatch::default()
+        };
+        self.apply_external_symbols(&batch, &crate::symbols::ApplySymbolsOptions::default())
+    }
+
+    fn address_to_rva(&self, address: u64) -> Result<u64> {
+        let base = self.summary()?.image_base;
+        address.checked_sub(base).ok_or(Error::InvalidRequest)
     }
 
     /// Analyze this image as a raw binary / shellcode / firmware blob using `config`.

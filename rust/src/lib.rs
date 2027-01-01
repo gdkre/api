@@ -79,8 +79,8 @@ pub use image::{
     CodeLineRef, CodeTokenRef, CppXrefKind, CppXrefRef, DataFindingKind, DataFindingRef,
     DataFindings, Decompilation, DecompileOptions, Disassembly, Engine, FunctionEditResult,
     FunctionRef, Functions, ILTier, IlTokenRef, Image, ImageSummary, InstructionRef,
-    RawBinaryConfig, RawSegment, SectionRef, SectionSelector, Sections, Session, VariableXrefRef,
-    Xref, XrefDirection, XrefKind, Xrefs,
+    RawBinaryConfig, RawSegment, SCRIPT_SYMBOL_PROVIDER_ID, SectionRef, SectionSelector, Sections,
+    Session, VariableXrefRef, Xref, XrefDirection, XrefKind, Xrefs,
 };
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub use licensing::LicenseInfo;

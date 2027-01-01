@@ -1,0 +1,17 @@
+[package]
+name = "gdkre-python"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "PyO3 bindings for the gdkre Python distribution"
+repository = "https://github.com/gdkre/api"
+homepage = "https://gdk.re"
+documentation = "https://docs.gdk.re"
+
+[lib]
+name = "_gdk"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.28", features = ["extension-module"] }

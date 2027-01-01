@@ -1,0 +1,31 @@
+[build-system]
+requires = ["maturin>=1.17,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "gdkre"
+version = "0.1.0"
+description = "Python scripting SDK for GDK reverse-engineering sessions"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+keywords = ["reverse-engineering", "disassembler", "decompiler", "binary-analysis"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://gdk.re"
+Documentation = "https://docs.gdk.re"
+Repository = "https://github.com/gdkre/api"
+
+[tool.maturin]
+python-source = "python"
+module-name = "gdk._gdk"
+features = ["pyo3/extension-module"]
+
+[tool.uv]
+package = true
