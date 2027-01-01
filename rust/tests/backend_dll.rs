@@ -489,6 +489,8 @@ fn agent_runtime_and_swarm_lifecycle_over_real_dll() {
             thread_id: Some(thread_id.clone()),
             prompt: "Ping via gdk-api".into(),
             extra_system_prompt: None,
+            permission_mode: None,
+            context: None,
         })
         .expect("send_prompt failed");
     assert!(ack.accepted);
@@ -577,6 +579,8 @@ fn agent_runtime_and_swarm_lifecycle_over_real_dll() {
             channel_id: None,
             requested_by: Some("dll-test".into()),
             plan_only: false,
+            permission_mode: None,
+            context: None,
         })
         .expect("launch_swarm failed");
 

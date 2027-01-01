@@ -941,6 +941,12 @@ unsafe extern "C" {
         limit: u32,
         out_buffer: *mut *mut GdkBuffer,
     ) -> Status;
+    pub fn gdk_agent_review_call(
+        runtime: *mut GdkAgentRuntime,
+        method: Bytes,
+        args_json: Bytes,
+        out_buffer: *mut *mut GdkBuffer,
+    ) -> Status;
 
     pub fn gdk_swarm_launch(
         runtime: *mut GdkAgentRuntime,

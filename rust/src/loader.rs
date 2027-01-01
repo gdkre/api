@@ -298,6 +298,14 @@ pub(crate) struct BackendVTable {
             *mut *mut ffi::GdkBuffer,
         ) -> ffi::Status,
     >,
+    pub(crate) agent_review_call: Option<
+        unsafe extern "C" fn(
+            *mut ffi::GdkAgentRuntime,
+            ffi::Bytes,
+            ffi::Bytes,
+            *mut *mut ffi::GdkBuffer,
+        ) -> ffi::Status,
+    >,
     pub(crate) swarm_launch: Option<
         unsafe extern "C" fn(
             *mut ffi::GdkAgentRuntime,
@@ -964,6 +972,7 @@ fn link_time_vtable() -> Result<BackendVTable> {
         agent_send_prompt: Some(ffi::gdk_agent_send_prompt),
         agent_thread_control: Some(ffi::gdk_agent_thread_control),
         agent_poll_events: Some(ffi::gdk_agent_poll_events),
+        agent_review_call: Some(ffi::gdk_agent_review_call),
         swarm_launch: Some(ffi::gdk_swarm_launch),
         swarm_list_runs: Some(ffi::gdk_swarm_list_runs),
         swarm_get_run: Some(ffi::gdk_swarm_get_run),
@@ -1197,6 +1206,7 @@ fn load_dynamic_vtable(path: &Path) -> Result<BackendVTable> {
             agent_send_prompt: library.get(b"gdk_agent_send_prompt\0").ok().map(|s| *s),
             agent_thread_control: library.get(b"gdk_agent_thread_control\0").ok().map(|s| *s),
             agent_poll_events: library.get(b"gdk_agent_poll_events\0").ok().map(|s| *s),
+            agent_review_call: library.get(b"gdk_agent_review_call\0").ok().map(|s| *s),
             swarm_launch: library.get(b"gdk_swarm_launch\0").ok().map(|s| *s),
             swarm_list_runs: library.get(b"gdk_swarm_list_runs\0").ok().map(|s| *s),
             swarm_get_run: library.get(b"gdk_swarm_get_run\0").ok().map(|s| *s),

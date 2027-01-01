@@ -54,11 +54,11 @@ pub mod symbols;
 pub mod workspace;
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub use agent::{
-    AgentEvent, AgentEventBatch, AgentEventEnvelope, AgentPreferences, AgentPreferencesUpdate,
-    AgentPromptAck, AgentPromptRequest, AgentRuntime, AgentRuntimeConfig, AgentThreadSummary,
-    ProposedEditDecision, SwarmApplyPolicy, SwarmBudget, SwarmConflictResolution,
-    SwarmLaunchRequest, SwarmPartitionStrategy, SwarmRunHandle, ThreadControlAction,
-    ThreadLaunchOptions,
+    AgentEvent, AgentEventBatch, AgentEventEnvelope, AgentPermissionMode, AgentPreferences,
+    AgentPreferencesUpdate, AgentPromptAck, AgentPromptRequest, AgentRequestContext,
+    AgentReviewError, AgentRuntime, AgentRuntimeConfig, AgentThreadSummary, ProposedEditDecision,
+    SwarmApplyPolicy, SwarmBudget, SwarmConflictResolution, SwarmLaunchRequest,
+    SwarmPartitionStrategy, SwarmRunHandle, ThreadControlAction, ThreadLaunchOptions,
 };
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub use bindiff::DiffClient;

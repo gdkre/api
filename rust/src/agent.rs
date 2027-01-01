@@ -105,6 +105,48 @@ pub struct AgentThreadSummary {
 pub struct ThreadLaunchOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_system_prompt: Option<String>,
+    /// Optional per-run permission mode. Omission uses the project's default mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permission_mode: Option<AgentPermissionMode>,
+    /// Host-supplied caller attribution and target scope for permission scoping.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<AgentRequestContext>,
+}
+
+/// Permission mode governing native agent and swarm writes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AgentPermissionMode {
+    /// Stage proposed edits against a base revision for review.
+    #[default]
+    Review,
+    /// Auto-apply reversible annotations; keep other writes in review.
+    Trusted,
+    /// Allow enabled tools for one run and its delegates, subject to policy and conflicts.
+    Turbo,
+}
+
+impl AgentPermissionMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Review => "review",
+            Self::Trusted => "trusted",
+            Self::Turbo => "turbo",
+        }
+    }
+}
+
+/// Caller attribution and project/binary scope attached to an agent run request.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AgentRequestContext {
+    pub source: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actor_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_key: Option<String>,
 }
 
 /// Request to send a user prompt to an existing (or newly created) agent thread.
@@ -116,6 +158,12 @@ pub struct AgentPromptRequest {
     pub prompt: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_system_prompt: Option<String>,
+    /// Optional per-run permission mode for the new turn group.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permission_mode: Option<AgentPermissionMode>,
+    /// Host-supplied caller attribution and target scope.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<AgentRequestContext>,
 }
 
 /// Immediate acknowledgement returned when a prompt is accepted into an agent thread queue.
@@ -124,6 +172,8 @@ pub struct AgentPromptRequest {
 pub struct AgentPromptAck {
     pub thread_id: String,
     pub accepted: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permission_mode: Option<AgentPermissionMode>,
 }
 
 /// Lifecycle control command targeting an agent thread.
@@ -207,6 +257,12 @@ pub struct SwarmLaunchRequest {
     /// When `true`, partitions the binary and creates the swarm run without starting workers.
     #[serde(default)]
     pub plan_only: bool,
+    /// Optional permission mode for this swarm run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permission_mode: Option<AgentPermissionMode>,
+    /// Host-supplied caller attribution and target scope.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<AgentRequestContext>,
 }
 
 /// Decision applied to staged proposed edits of a swarm job or run.
@@ -283,6 +339,13 @@ pub enum AgentEvent {
     SwarmConflict { conflict: Value },
     /// Ordered `databaseUpdated` annotation patch committed with full provenance.
     DatabaseUpdated { patch: Value },
+    /// Shared review, permission grant, proposal, or change-history state changed.
+    ReviewChanged {
+        #[serde(default)]
+        reason: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        batch: Option<Value>,
+    },
     /// Diagnostic or informational notice.
     Info {
         #[serde(default, rename = "threadId", skip_serializing_if = "Option::is_none")]
@@ -307,6 +370,21 @@ pub struct AgentEventBatch {
     pub events: Vec<AgentEventEnvelope>,
     pub next_seq: u64,
 }
+
+/// Error returned by a review or permission policy call.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgentReviewError {
+    pub code: String,
+    pub message: String,
+}
+
+impl std::fmt::Display for AgentReviewError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+
+impl std::error::Error for AgentReviewError {}
 
 struct AgentRuntimeInner {
     vtable: &'static BackendVTable,
@@ -446,6 +524,67 @@ impl AgentRuntime {
         check(unsafe { send_fn(self.ptr(), ffi::Bytes::new(&json), &mut buf) })?;
         let bytes = take_buffer(self.vtable(), buf)?;
         serde_json::from_slice(&bytes).map_err(|_| Error::BackendUnavailable)
+    }
+
+    /// Execute a typed review, permission, proposal-decision, or change-revert call
+    /// in the backend-owned agent runtime. Policy errors preserve their message.
+    pub fn review_call(
+        &self,
+        method: &str,
+        args: Value,
+    ) -> std::result::Result<Value, AgentReviewError> {
+        let call_fn = self
+            .vtable()
+            .agent_review_call
+            .ok_or_else(|| AgentReviewError {
+                code: "unsupported".into(),
+                message: "agent review interface is unsupported by this backend".into(),
+            })?;
+        let json = serde_json::to_vec(&args).map_err(|_| AgentReviewError {
+            code: "invalid_usage".into(),
+            message: "review arguments are not serializable".into(),
+        })?;
+        let mut buf = std::ptr::null_mut();
+        let status = unsafe {
+            call_fn(
+                self.ptr(),
+                ffi::Bytes::new(method.as_bytes()),
+                ffi::Bytes::new(&json),
+                &mut buf,
+            )
+        };
+        if status != crate::ffi::OK {
+            if !buf.is_null() {
+                unsafe { (self.vtable().buffer_free)(buf) };
+            }
+            return Err(AgentReviewError {
+                code: "backend_error".into(),
+                message: format!("agent review call failed with status {status}"),
+            });
+        }
+        let bytes = take_buffer(self.vtable(), buf).map_err(|e| AgentReviewError {
+            code: "backend_error".into(),
+            message: format!("failed to read agent review response: {e}"),
+        })?;
+        let value: Value = serde_json::from_slice(&bytes).map_err(|_| AgentReviewError {
+            code: "backend_error".into(),
+            message: "invalid agent review response JSON".into(),
+        })?;
+        if value.get("ok").and_then(Value::as_bool) == Some(false) {
+            return Err(AgentReviewError {
+                code: value
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .unwrap_or("invalid_usage")
+                    .to_owned(),
+                message: value
+                    .get("message")
+                    .and_then(Value::as_str)
+                    .unwrap_or("agent review call failed")
+                    .to_owned(),
+            });
+        }
+        Ok(value.get("result").cloned().unwrap_or(Value::Null))
     }
 
     /// Pause, resume, or cancel an agent thread.
@@ -637,4 +776,56 @@ fn take_buffer(vtable: &BackendVTable, buf: *mut ffi::GdkBuffer) -> Result<Vec<u
     let owned = slice.to_vec();
     unsafe { (vtable.buffer_free)(ptr.as_ptr()) };
     Ok(owned)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn permission_modes_serialize_lowercase_and_default_to_review() {
+        assert_eq!(AgentPermissionMode::default(), AgentPermissionMode::Review);
+        for (mode, raw) in [
+            (AgentPermissionMode::Review, "\"review\""),
+            (AgentPermissionMode::Trusted, "\"trusted\""),
+            (AgentPermissionMode::Turbo, "\"turbo\""),
+        ] {
+            assert_eq!(serde_json::to_string(&mode).unwrap(), raw);
+            assert_eq!(
+                serde_json::from_str::<AgentPermissionMode>(raw).unwrap(),
+                mode
+            );
+        }
+    }
+
+    #[test]
+    fn optional_permission_fields_are_omitted_when_unset() {
+        let opts = ThreadLaunchOptions::default();
+        let json = serde_json::to_value(&opts).unwrap();
+        assert!(json.get("permissionMode").is_none());
+        assert!(json.get("context").is_none());
+
+        let opts: ThreadLaunchOptions = serde_json::from_value(serde_json::json!({
+            "permissionMode": "turbo",
+            "context": { "source": "desktop", "clientId": "client-1" }
+        }))
+        .unwrap();
+        assert_eq!(opts.permission_mode, Some(AgentPermissionMode::Turbo));
+        let ctx = opts.context.unwrap();
+        assert_eq!(ctx.source, "desktop");
+        assert_eq!(ctx.client_id.as_deref(), Some("client-1"));
+    }
+
+    #[test]
+    fn review_changed_event_matches_tagged_wire_format() {
+        let event = AgentEvent::ReviewChanged {
+            reason: "proposal staged".into(),
+            batch: Some(serde_json::json!({ "id": "change-1", "revision": 3 })),
+        };
+        let json = serde_json::to_value(&event).unwrap();
+        assert_eq!(json["type"], "reviewChanged");
+        assert_eq!(json["reason"], "proposal staged");
+        let decoded: AgentEvent = serde_json::from_value(json).unwrap();
+        assert_eq!(decoded, event);
+    }
 }
