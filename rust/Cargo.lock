@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "gdk-api"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libloading",
  "reqwest",
@@ -214,7 +214,7 @@ dependencies = [
 
 [[package]]
 name = "gdk-plugin-api"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "gdk-api",
  "schemars",

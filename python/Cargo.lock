@@ -48,7 +48,7 @@ dependencies = [
 
 [[package]]
 name = "gdk-api"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libloading",
  "serde",
@@ -58,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "gdkre-python"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "gdk-api",
  "pyo3",

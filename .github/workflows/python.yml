@@ -2,7 +2,7 @@ name: Python SDK
 
 on:
   push:
-    branches: [main]
+    branches: [main, stable]
     paths: [python/**, rust/**, .github/workflows/python.yml]
   pull_request:
     paths: [python/**, rust/**, .github/workflows/python.yml]
