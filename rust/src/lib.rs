@@ -49,6 +49,7 @@ pub mod paths;
 #[cfg(any(feature = "native", feature = "link-time"))]
 pub mod plugins;
 pub mod runtime;
+pub mod search;
 pub mod signatures;
 pub mod symbols;
 pub mod workspace;
@@ -119,6 +120,10 @@ pub use runtime::{
     MemoryScanOptions, ModuleInfo, ModuleSectionInfo, PointerChainHop, PointerChainHopResult,
     PointerChainVerification, PointerInfo, ProcessDetails, ProcessDiagnostic, ProcessFailureKind,
     ProcessInfo, RuntimeCapabilities, StaleAttachment, SupervisorStatus, UnloadModuleResult,
+};
+pub use search::{
+    BytePattern, BytePatternAtom, BytePatternFormat, ByteSearchHit, ByteSearchOptions,
+    ByteSearchReport, DEFAULT_MAX_HITS, MAX_MAX_HITS, MAX_PATTERN_BYTES,
 };
 pub use signatures::{
     FuzzyScoreDetail, PackContentItem, PackInspectionInfo, PatternHitInfo, PatternHitKind,

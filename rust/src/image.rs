@@ -5,7 +5,9 @@ use std::path::Path;
 use std::ptr::NonNull;
 
 use crate::loader::{self, BackendVTable};
-use crate::{Error, Function, Instruction, Result, ffi};
+use crate::{
+    BytePattern, ByteSearchOptions, ByteSearchReport, Error, Function, Instruction, Result, ffi,
+};
 
 /// Provider identifier used by direct scripting helpers on [`Image`].
 pub const SCRIPT_SYMBOL_PROVIDER_ID: &str = "gdk.script";
@@ -1496,6 +1498,40 @@ impl Image {
         }
         let offset = self.va_to_file_offset(va)?.ok_or(Error::InvalidRequest)?;
         self.read_bytes(offset, length)
+    }
+
+    /// Searches the live image bytes (including enabled patches) for a byte signature.
+    ///
+    /// `pattern` accepts IDA-style patterns (`48 8B 05 ?? ?? ?? ??`) and code-style byte
+    /// literals (`{ 0x48, 0x8B, 0x05, ?? }` or `"\x48\x8B\x05\x??"`). Use
+    /// [`ByteSearchOptions`] to restrict the scan to a virtual-address range (`start`/`end`),
+    /// a named `section`, or a `module` (the image file name for the whole binary, or a section
+    /// name). With no scope selected the whole binary is scanned.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidRequest`] for invalid patterns, empty or mismatched masks,
+    /// conflicting scopes, or unmapped address ranges.
+    pub fn search_bytes(
+        &self,
+        pattern: &str,
+        options: &ByteSearchOptions,
+    ) -> Result<ByteSearchReport> {
+        let parsed = match options.mask.as_deref() {
+            Some(mask) => BytePattern::parse_with_mask_and_format(pattern, mask, options.format),
+            None => BytePattern::parse_with_format(pattern, options.format),
+        }
+        .map_err(|_| Error::InvalidRequest)?;
+        let args = serde_json::json!({
+            "atoms": parsed.atoms(),
+            "start": options.start,
+            "end": options.end,
+            "module": options.module,
+            "section": options.section,
+            "wholeBinary": options.whole_binary,
+            "maxHits": options.resolved_max_hits(),
+        });
+        self.patch_call::<ByteSearchReport>("search.bytes", &args)
     }
 
     /// Rename a function or global symbol through the external-symbol layer.

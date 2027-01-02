@@ -626,3 +626,128 @@ fn ephemeral_mode_enforces_zero_disk_writes_via_real_dll() {
         .configure(&EngineConfig::default())
         .expect("restore default EngineConfig");
 }
+
+#[test]
+#[ignore = "Requires a built gdk_backend.dll via GDK_BACKEND_PATH or standard install dir"]
+fn search_bytes_parses_patterns_and_scopes_via_real_dll() {
+    use std::path::Path;
+
+    use gdk_api::{BytePatternFormat, ByteSearchOptions, Error};
+
+    let engine = Engine::load().expect("failed to load gdk_backend.dll");
+    engine.initialize().expect("initialize failed");
+    engine.check_license().expect("license check failed");
+    let target = std::env::var("GDK_BACKEND_PATH")
+        .expect("set GDK_BACKEND_PATH to a real PE binary/DLL for the search test");
+    let mut image = engine.open(&target).expect("open failed");
+    let opts = AnalysisOptions {
+        max_functions: 64,
+        ..AnalysisOptions::default()
+    };
+    image
+        .analyze_with_options(opts, |_phase, _done, _total, _unit| {})
+        .expect("analyze failed");
+
+    let summary = image.summary().expect("summary failed");
+    let sections = image.sections().expect("sections failed");
+    let text_section = sections
+        .iter()
+        .find(|section| section.name.eq_ignore_ascii_case(".text") && section.raw_size > 0)
+        .expect("test binary should have a non-empty .text section")
+        .name
+        .to_string();
+
+    // The DOS header magic at file offset 0 maps to the image base.
+    let dos = image
+        .search_bytes("4D 5A", &ByteSearchOptions::default())
+        .expect("whole-binary search failed");
+    assert!(!dos.hits.is_empty(), "expected at least one MZ match");
+    assert_eq!(dos.hits[0].file_offset, 0);
+    assert_eq!(dos.hits[0].address, summary.image_base);
+    assert!(dos.scanned_bytes >= 2);
+
+    // Code style, escaped strings, and explicit masks parse to the same signature.
+    let code = image
+        .search_bytes(
+            "{ 0x4D, 0x5A }",
+            &ByteSearchOptions::default().with_format(BytePatternFormat::Code),
+        )
+        .expect("code-style search failed");
+    assert_eq!(code.hits, dos.hits);
+    let escaped = image
+        .search_bytes("\"\\x4D\\x5A\"", &ByteSearchOptions::default())
+        .expect("escaped-string search failed");
+    assert_eq!(escaped.hits, dos.hits);
+    let masked = image
+        .search_bytes("4D 5A", &ByteSearchOptions::default().with_mask("FF F0"))
+        .expect("masked search failed");
+    assert!(!masked.hits.is_empty());
+
+    // Section scope only reports hits inside the named section.
+    let scoped = image
+        .search_bytes(
+            "4D 5A",
+            &ByteSearchOptions::default().with_section(&text_section),
+        )
+        .expect("section search failed");
+    assert!(
+        scoped
+            .hits
+            .iter()
+            .all(|hit| hit.section.as_deref() == Some(text_section.as_str()))
+    );
+    assert!(scoped.scanned_bytes <= dos.scanned_bytes);
+
+    // Range scope covers the headers when starting at the image base.
+    let header_range = image
+        .search_bytes(
+            "4D 5A",
+            &ByteSearchOptions::default()
+                .with_range(summary.image_base, summary.image_base + 0x400),
+        )
+        .expect("range search failed");
+    assert_eq!(header_range.hits[0].file_offset, 0);
+
+    // Module scope accepts the image file name and scans the whole binary.
+    let file_name = Path::new(&target)
+        .file_name()
+        .expect("binary path should have a file name")
+        .to_string_lossy()
+        .into_owned();
+    let module = image
+        .search_bytes(
+            "4D 5A",
+            &ByteSearchOptions::default().with_module(file_name),
+        )
+        .expect("module search failed");
+    assert_eq!(module.hits.len(), dos.hits.len());
+
+    // Invalid patterns, unknown scopes, and conflicting options are rejected.
+    assert_eq!(
+        image.search_bytes("4D ZZ", &ByteSearchOptions::default()),
+        Err(Error::InvalidRequest)
+    );
+    assert_eq!(
+        image.search_bytes(
+            "4D 5A",
+            &ByteSearchOptions::default().with_section(".missing")
+        ),
+        Err(Error::InvalidRequest)
+    );
+    assert_eq!(
+        image.search_bytes(
+            "4D 5A",
+            &ByteSearchOptions::default().with_module("example-missing.exe")
+        ),
+        Err(Error::InvalidRequest)
+    );
+    let conflicting = ByteSearchOptions {
+        whole_binary: true,
+        section: Some(text_section),
+        ..ByteSearchOptions::default()
+    };
+    assert_eq!(
+        image.search_bytes("4D 5A", &conflicting),
+        Err(Error::InvalidRequest)
+    );
+}
