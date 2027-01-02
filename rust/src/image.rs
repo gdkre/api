@@ -1742,6 +1742,23 @@ impl Sections {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
+    /// Return the section at `index` in O(1) time, or `None` when out of range.
+    pub fn get(&self, index: usize) -> Option<SectionRef<'_>> {
+        let data = unsafe { (self.vtable.sections_data)(self.handle.as_ptr()) };
+        let items = unsafe { slice_from_raw(data.items, data.count) };
+        let arena = unsafe { slice_from_raw(data.arena, data.arena_len) };
+        let r = items.get(index)?;
+        Some(SectionRef {
+            name: r.name.str(arena),
+            va: r.va,
+            virtual_size: r.virtual_size,
+            raw_offset: r.raw_offset,
+            raw_size: r.raw_size,
+            read: (r.flags & ffi::SECTION_READ) != 0,
+            write: (r.flags & ffi::SECTION_WRITE) != 0,
+            execute: (r.flags & ffi::SECTION_EXECUTE) != 0,
+        })
+    }
     pub fn iter(&self) -> impl Iterator<Item = SectionRef<'_>> {
         let data = unsafe { (self.vtable.sections_data)(self.handle.as_ptr()) };
         let items = unsafe { slice_from_raw(data.items, data.count) };
@@ -1780,6 +1797,20 @@ impl Functions {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
+    /// Return the function at `index` in O(1) time, or `None` when out of range.
+    pub fn get(&self, index: usize) -> Option<FunctionRef<'_>> {
+        let data = unsafe { (self.vtable.functions_data)(self.handle.as_ptr()) };
+        let items = unsafe { slice_from_raw(data.items, data.count) };
+        let arena = unsafe { slice_from_raw(data.arena, data.arena_len) };
+        let r = items.get(index)?;
+        Some(FunctionRef {
+            address: r.address,
+            size: r.size,
+            name: r.name.str(arena),
+            is_entry_point: (r.flags & ffi::FUNC_ENTRY_POINT) != 0,
+            flags: r.flags,
+        })
+    }
     pub fn iter(&self) -> impl Iterator<Item = FunctionRef<'_>> {
         let data = unsafe { (self.vtable.functions_data)(self.handle.as_ptr()) };
         let items = unsafe { slice_from_raw(data.items, data.count) };
@@ -1814,6 +1845,22 @@ impl DataFindings {
     }
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+    /// Return the data finding at `index` in O(1) time, or `None` when out of range.
+    pub fn get(&self, index: usize) -> Option<DataFindingRef<'_>> {
+        let data = unsafe { (self.vtable.data_findings_data)(self.handle.as_ptr()) };
+        let items = unsafe { slice_from_raw(data.items, data.count) };
+        let arena = unsafe { slice_from_raw(data.arena, data.arena_len) };
+        let r = items.get(index)?;
+        Some(DataFindingRef {
+            address: r.address,
+            size: r.size,
+            target: (r.has_target != 0).then_some(r.target),
+            kind: DataFindingKind::from_raw(r.kind),
+            name: r.name.str(arena),
+            value: r.value.str(arena),
+            encoding: r.encoding.str(arena),
+        })
     }
     pub fn iter(&self) -> impl Iterator<Item = DataFindingRef<'_>> {
         let data = unsafe { (self.vtable.data_findings_data)(self.handle.as_ptr()) };
